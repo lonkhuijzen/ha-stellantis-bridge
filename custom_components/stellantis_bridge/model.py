@@ -100,7 +100,7 @@ def normalize(backend, raw, *, correction=True):
     read(obj(car.get("powerTrain")), "gmpStatus", "powertrain_status", "Powertrain status")
     read(obj(car.get("wipingBlades")), "active", "wipers", "Wipers")
     aux = obj(car.get("battery"))
-    read(aux, "voltage", "12v_battery_level", "12V battery level", "%", "battery")
+    read(aux, "voltage", "12v_battery_level", "12V battery level", "%")
     read(aux, "residual", "12v_battery_voltage", "12V battery voltage", "V", "voltage")
     maintenance = obj(car.get("maintenance"))
     read(

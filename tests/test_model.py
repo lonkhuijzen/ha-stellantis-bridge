@@ -211,3 +211,16 @@ def test_opel_correction_toggle():
         assert f["high_voltage_battery_residual_energy"].value == (33.220448 if enabled else 24.736)
         assert f["high_voltage_battery_capacity"].attributes["raw_wh"] == 36672
         assert f["high_voltage_battery_state_of_charge"].value == 78
+
+
+@pytest.mark.parametrize("backend", ["psa", "ssdp"])
+def test_only_high_voltage_soc_is_a_battery_sensor(backend):
+    vehicle = {"battery": {"voltage": 80, "residual": 12.26},
+               "energies": [{"type": "Electric", "level": 95}]}
+    raw = {"vehicle": vehicle} if backend == "ssdp" else vehicle
+    fields = normalize(backend, raw).fields
+    assert [k for k, f in fields.items() if f.device_class == "battery"] == [
+        "high_voltage_battery_state_of_charge"
+    ]
+    assert fields["12v_battery_level"].value == 80
+    assert fields["12v_battery_level"].unit == "%"

@@ -1,4 +1,4 @@
-# Stellantis Bridge 0.2.10
+# Stellantis Bridge 0.2.11
 
 ## Accusensoren
 
