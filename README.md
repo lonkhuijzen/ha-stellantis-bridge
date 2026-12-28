@@ -1,4 +1,11 @@
-# Stellantis Bridge 0.2.6
+# Stellantis Bridge 0.2.7
+
+## Entiteits-ID’s
+
+Versie 0.2.7 gebruikt Engelse veldnamen voor alle entiteits-ID’s. De zichtbare
+namen volgen de taal van Home Assistant. Bij het laden worden bestaande
+registraties per voertuig hernoemd. Verwijzingen naar oude ID’s in eigen
+YAML of automatiseringen kunnen aanpassing vereisen.
 
 ## Voertuiggegevens en afbeelding
 

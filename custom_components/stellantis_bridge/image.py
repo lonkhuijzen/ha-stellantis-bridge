@@ -24,12 +24,16 @@ class VehicleImage(ImageEntity):
     _attr_content_type = "image/png"
     _attr_should_poll = False
 
+    @property
+    def suggested_object_id(self):
+        """Keep the registry ID independent of the display language."""
+        return "vehicle"
+
     def __init__(self, hass, car, url):
         super().__init__(hass)
         self._url = url
         self._png = None
         self._attr_unique_id = f"{car.vin}_vehicle_image"
-        self._attr_suggested_object_id = f"{car.label}_vehicle"
         self._attr_device_info = {"identifiers": {(DOMAIN, car.vin)}}
         self._attr_image_last_updated = datetime.now(timezone.utc)
 

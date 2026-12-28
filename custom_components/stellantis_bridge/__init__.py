@@ -5,6 +5,7 @@ import re
 from datetime import timedelta
 from dataclasses import asdict, replace
 
+from attr import evolve
 from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -146,6 +147,28 @@ def _remove_legacy_entities(hass, entry, vin):
             registry.async_remove(entity.entity_id)
 
 
+def _migrate_english_ids(hass, entry, vin):
+    """Regenerate IDs from stable English keys, including inactive entities."""
+    registry = er.async_get(hass)
+    prefix = f"{vin}_"
+    for item in list(er.async_entries_for_config_entry(registry, entry.entry_id)):
+        if item.platform != DOMAIN or not item.unique_id.startswith(prefix):
+            continue
+        key = item.unique_id[len(prefix):]
+        if item.domain == "image" and key == "vehicle_image":
+            key = "vehicle"
+        if not re.fullmatch(r"[a-z0-9_]+", key):
+            continue
+        if item.entity_id.endswith("_" + key) or item.entity_id == f"{item.domain}.{key}":
+            continue
+        # HA derives the vehicle prefix from the device, including user renames.
+        english = evolve(item, object_id_base=key, suggested_object_id=None,
+                         has_entity_name=True)
+        desired = registry.async_regenerate_entity_id(english, name=None)
+        if desired != item.entity_id:
+            registry.async_update_entity(item.entity_id, new_entity_id=desired)
+
+
 async def async_setup_entry(hass, entry):
     # Entries from 0.1.0/0.1.1 stored these app fields alongside personal tokens.
     if entry.data["backend"] == "psa" and {"client_id", "client_secret"}.intersection(
@@ -171,6 +194,7 @@ async def async_setup_entry(hass, entry):
         except Exception as err:
             logging.getLogger(__name__).warning("Opel metadata unavailable (%s)", type(err).__name__)
     _remove_legacy_entities(hass, entry, coordinator.car.vin)
+    _migrate_english_ids(hass, entry, coordinator.car.vin)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

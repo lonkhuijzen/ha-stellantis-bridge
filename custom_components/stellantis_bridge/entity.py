@@ -31,13 +31,17 @@ def setup(entry, async_add_entities, platform, cls):
 class CarEntity(CoordinatorEntity):
     _attr_has_entity_name = True
 
+    @property
+    def suggested_object_id(self):
+        """Keep the registry ID independent of the display language."""
+        return self.key
+
     def __init__(self, coordinator, key, field):
         super().__init__(coordinator)
         self.key = key
         car = coordinator.car
         self._attr_unique_id = f"{car.vin}_{key}"
         self._attr_translation_key = key
-        self._attr_suggested_object_id = f"{car.label}_{key}"
         if key not in TRANSLATED_KEYS:
             self._attr_name = field.name
         self._attr_device_info = DeviceInfo(

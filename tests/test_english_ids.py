@@ -1,0 +1,40 @@
+"""Exercise Home Assistant's registry with localized object IDs."""
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er, device_registry as dr, area_registry as ar
+from custom_components.stellantis_bridge import _migrate_english_ids, DOMAIN
+from custom_components.stellantis_bridge.entity import CarEntity
+from custom_components.stellantis_bridge.image import VehicleImage
+
+
+@pytest.mark.asyncio
+async def test_english_ids(tmp_path):
+    hass = HomeAssistant(str(tmp_path))
+    hass.config_entries = MagicMock()
+    hass.config_entries.async_wait_initialized = AsyncMock()
+    dr.async_setup(hass)
+    for module in (ar, dr, er):
+        await module.async_load(hass, load_empty=True)
+    registry = er.async_get(hass)
+    entry = SimpleNamespace(entry_id="entry", domain=DOMAIN, pref_disable_new_entities=False, disabled_by=None)
+    hass.config_entries.async_get_entry.return_value = entry
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, "car")}, name="Opel Corsa")
+    cases = [
+        ("sensor", "battery_state_of_charge", "laadniveau"),
+        ("binary_sensor", "charging_cable", "laadkabel"),
+        ("device_tracker", "location", "locatie"),
+        ("image", "vehicle_image", "voertuig"),
+    ]
+    for domain, key, dutch in cases:
+        registry.async_get_or_create(domain, DOMAIN, "car_" + key,
+            device_id=device.id, object_id_base=dutch, config_entry=entry, has_entity_name=True)
+    for _ in range(2):
+        _migrate_english_ids(hass, entry, "car")
+        for domain, key, dutch in cases:
+            base = (VehicleImage.suggested_object_id.fget(None) if domain == "image"
+                    else CarEntity.suggested_object_id.fget(SimpleNamespace(key=key)))
+            assert registry.async_get_entity_id(domain, DOMAIN, "car_" + key) == f"{domain}.opel_corsa_{base}"
+            assert registry.async_get(f"{domain}.opel_corsa_{dutch}") is None
