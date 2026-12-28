@@ -100,8 +100,8 @@ def normalize(backend, raw):
     read(obj(car.get("powerTrain")), "gmpStatus", "powertrain_status", "Powertrain status")
     read(obj(car.get("wipingBlades")), "active", "wipers", "Wipers")
     aux = obj(car.get("battery"))
-    read(aux, "voltage", "service_battery_voltage", "12V battery voltage (raw)")
-    read(aux, "residual", "service_battery_residual", "12V battery residual (raw)")
+    read(aux, "voltage", "12v_battery_level", "12V battery level", "%", "battery")
+    read(aux, "residual", "12v_battery_voltage", "12V battery voltage", "V", "voltage")
     maintenance = obj(car.get("maintenance"))
     read(
         maintenance,
@@ -222,7 +222,7 @@ def normalize(backend, raw):
             "subType": energy.get("subType"),
         }
         add(
-            "battery_state_of_charge" if kind == "electric" else slug(kind) + "_level",
+            "high_voltage_battery_state_of_charge" if kind == "electric" else slug(kind) + "_level",
             "High-voltage battery charge" if kind == "electric" else label + " level",
             energy.get("level"),
             meta,
@@ -246,7 +246,7 @@ def normalize(backend, raw):
             (
                 "load",
                 "capacity",
-                "battery_capacity",
+                "high_voltage_battery_capacity",
                 "High-voltage battery capacity",
                 None,
                 None,
@@ -254,7 +254,7 @@ def normalize(backend, raw):
             (
                 "load",
                 "residual",
-                "battery_residual_energy",
+                "high_voltage_battery_residual_energy",
                 "High-voltage battery residual energy",
                 None,
                 None,
@@ -262,23 +262,23 @@ def normalize(backend, raw):
             (
                 "health",
                 "capacity",
-                "battery_health_capacity",
+                "high_voltage_battery_health_capacity",
                 "High-voltage battery health capacity",
-                None,
+                "%",
                 None,
             ),
             (
                 "health",
                 "resistance",
-                "battery_health_resistance",
+                "high_voltage_battery_health_resistance",
                 "High-voltage battery health resistance",
-                None,
+                "%",
                 None,
             ),
             (
                 "temperature",
                 "average",
-                "battery_temperature",
+                "high_voltage_battery_temperature",
                 "High-voltage battery temperature",
                 "°C",
                 "temperature",

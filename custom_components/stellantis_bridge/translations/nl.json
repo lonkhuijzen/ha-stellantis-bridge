@@ -104,11 +104,11 @@
       "wipers": {
         "name": "Ruitenwissers"
       },
-      "service_battery_voltage": {
-        "name": "12V-accuspanning (bronwaarde)"
+      "12v_battery_level": {
+        "name": "Laadniveau 12V-accu"
       },
-      "service_battery_residual": {
-        "name": "Resterende 12V-accuwaarde (bronwaarde)"
+      "12v_battery_voltage": {
+        "name": "Spanning 12V-accu"
       },
       "days_to_service": {
         "name": "Dagen tot onderhoud"
@@ -119,19 +119,19 @@
       "preconditioning_status": {
         "name": "Status voorconditionering"
       },
-      "battery_capacity": {
+      "high_voltage_battery_capacity": {
         "name": "Capaciteit hoogspanningsaccu"
       },
-      "battery_residual_energy": {
+      "high_voltage_battery_residual_energy": {
         "name": "Resterende energie hoogspanningsaccu"
       },
-      "battery_health_capacity": {
+      "high_voltage_battery_health_capacity": {
         "name": "Capaciteitsgezondheid hoogspanningsaccu"
       },
-      "battery_health_resistance": {
+      "high_voltage_battery_health_resistance": {
         "name": "Weerstandsgezondheid hoogspanningsaccu"
       },
-      "battery_temperature": {
+      "high_voltage_battery_temperature": {
         "name": "Temperatuur hoogspanningsaccu"
       },
       "charging_cable": {
@@ -170,7 +170,7 @@
       "charging_schedule_count": {
         "name": "Aantal laadprogramma's"
       },
-      "battery_state_of_charge": {
+      "high_voltage_battery_state_of_charge": {
         "name": "Laadniveau hoogspanningsaccu"
       },
       "electric_range": {
@@ -439,11 +439,11 @@
       "wipers": {
         "name": "Ruitenwissers"
       },
-      "service_battery_voltage": {
-        "name": "12V-accuspanning (bronwaarde)"
+      "12v_battery_level": {
+        "name": "Laadniveau 12V-accu"
       },
-      "service_battery_residual": {
-        "name": "Resterende 12V-accuwaarde (bronwaarde)"
+      "12v_battery_voltage": {
+        "name": "Spanning 12V-accu"
       },
       "days_to_service": {
         "name": "Dagen tot onderhoud"
@@ -454,19 +454,19 @@
       "preconditioning_status": {
         "name": "Status voorconditionering"
       },
-      "battery_capacity": {
+      "high_voltage_battery_capacity": {
         "name": "Capaciteit hoogspanningsaccu"
       },
-      "battery_residual_energy": {
+      "high_voltage_battery_residual_energy": {
         "name": "Resterende energie hoogspanningsaccu"
       },
-      "battery_health_capacity": {
+      "high_voltage_battery_health_capacity": {
         "name": "Capaciteitsgezondheid hoogspanningsaccu"
       },
-      "battery_health_resistance": {
+      "high_voltage_battery_health_resistance": {
         "name": "Weerstandsgezondheid hoogspanningsaccu"
       },
-      "battery_temperature": {
+      "high_voltage_battery_temperature": {
         "name": "Temperatuur hoogspanningsaccu"
       },
       "charging_cable": {
@@ -505,7 +505,7 @@
       "charging_schedule_count": {
         "name": "Aantal laadprogramma's"
       },
-      "battery_state_of_charge": {
+      "high_voltage_battery_state_of_charge": {
         "name": "Laadniveau hoogspanningsaccu"
       },
       "electric_range": {

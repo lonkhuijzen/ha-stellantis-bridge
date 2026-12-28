@@ -147,6 +147,19 @@ def _remove_legacy_entities(hass, entry, vin):
             registry.async_remove(entity.entity_id)
 
 
+# Migrate by the original measurement, not by the misleading API field name.
+_BATTERY_KEYS = {
+    "service_battery_voltage": "12v_battery_level",
+    "service_battery_residual": "12v_battery_voltage",
+    "battery_state_of_charge": "high_voltage_battery_state_of_charge",
+    "battery_capacity": "high_voltage_battery_capacity",
+    "battery_residual_energy": "high_voltage_battery_residual_energy",
+    "battery_health_capacity": "high_voltage_battery_health_capacity",
+    "battery_health_resistance": "high_voltage_battery_health_resistance",
+    "battery_temperature": "high_voltage_battery_temperature"
+}
+
+
 def _migrate_english_ids(hass, entry, vin):
     """Regenerate IDs from stable English keys, including inactive entities."""
     registry = er.async_get(hass)
@@ -155,18 +168,30 @@ def _migrate_english_ids(hass, entry, vin):
         if item.platform != DOMAIN or not item.unique_id.startswith(prefix):
             continue
         key = item.unique_id[len(prefix):]
+        changes = {}
+        if item.domain == "sensor" and key in _BATTERY_KEYS:
+            key = _BATTERY_KEYS[key]
+            target = prefix + key
+            existing = registry.async_get_entity_id("sensor", DOMAIN, target)
+            if existing:
+                if registry.async_get(existing).config_entry_id == entry.entry_id:
+                    registry.async_remove(item.entity_id)
+                continue
+            changes["new_unique_id"] = target
         if item.domain == "image" and key == "vehicle_image":
             key = "vehicle"
         if not re.fullmatch(r"[a-z0-9_]+", key):
             continue
-        if item.entity_id.endswith("_" + key) or item.entity_id == f"{item.domain}.{key}":
+        if not changes and (item.entity_id.endswith("_" + key) or item.entity_id == f"{item.domain}.{key}"):
             continue
         # HA derives the vehicle prefix from the device, including user renames.
         english = evolve(item, object_id_base=key, suggested_object_id=None,
                          has_entity_name=True)
         desired = registry.async_regenerate_entity_id(english, name=None)
         if desired != item.entity_id:
-            registry.async_update_entity(item.entity_id, new_entity_id=desired)
+            changes["new_entity_id"] = desired
+        if changes:
+            registry.async_update_entity(item.entity_id, **changes)
 
 
 async def async_setup_entry(hass, entry):

@@ -22,8 +22,9 @@ async def test_english_ids(tmp_path):
     entry = SimpleNamespace(entry_id="entry", domain=DOMAIN, pref_disable_new_entities=False, disabled_by=None)
     hass.config_entries.async_get_entry.return_value = entry
     device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, "car")}, name="Opel Corsa")
-    cases = [
-        ("sensor", "battery_state_of_charge", "laadniveau"),
+    renamed = {'service_battery_voltage': '12v_battery_level', 'service_battery_residual': '12v_battery_voltage', 'battery_state_of_charge': 'high_voltage_battery_state_of_charge', 'battery_capacity': 'high_voltage_battery_capacity', 'battery_residual_energy': 'high_voltage_battery_residual_energy', 'battery_health_capacity': 'high_voltage_battery_health_capacity', 'battery_health_resistance': 'high_voltage_battery_health_resistance', 'battery_temperature': 'high_voltage_battery_temperature'}
+    cases = [('sensor', old, old) for old in renamed] + [
+        ("sensor", "odometer", "kilometerstand"),
         ("binary_sensor", "charging_cable", "laadkabel"),
         ("device_tracker", "location", "locatie"),
         ("image", "vehicle_image", "voertuig"),
@@ -34,6 +35,9 @@ async def test_english_ids(tmp_path):
     for _ in range(2):
         _migrate_english_ids(hass, entry, "car")
         for domain, key, dutch in cases:
+            if key in renamed:
+                assert registry.async_get_entity_id(domain, DOMAIN, "car_" + key) is None
+                key = renamed[key]
             base = (VehicleImage.suggested_object_id.fget(None) if domain == "image"
                     else CarEntity.suggested_object_id.fget(SimpleNamespace(key=key)))
             assert registry.async_get_entity_id(domain, DOMAIN, "car_" + key) == f"{domain}.opel_corsa_{base}"

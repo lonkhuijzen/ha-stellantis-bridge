@@ -78,12 +78,15 @@ def test_ssdp():
     snap = normalize("ssdp", raw)
     assert snap.raw is raw
     f = snap.fields
-    assert f["battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
+    assert f["high_voltage_battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
-    assert f["battery_health_capacity"].value == 97 and "battery_capacity" not in f
-    assert f["battery_temperature"].value == 23 and f["battery_residual_energy"].value == 13160
-    assert f["service_battery_residual"].value == 15.2 and f["service_battery_voltage"].unit is None
+    assert f["high_voltage_battery_health_capacity"].value == 97 and "high_voltage_battery_capacity" not in f
+    assert f["high_voltage_battery_temperature"].value == 23 and f["high_voltage_battery_residual_energy"].value == 13160
+    assert f["12v_battery_voltage"].value == 15.2 and f["12v_battery_voltage"].unit == "V"
+    assert f["12v_battery_level"].value == 99 and f["12v_battery_level"].unit == "%"
+    assert f["high_voltage_battery_health_capacity"].unit == "%"
+    assert f["high_voltage_battery_health_resistance"].unit == "%"
     assert f["window_rear_window_status"].value == f["door_rear_window_status"].value == "Closed"
     assert f["door_lock_status"].attributes["states"] == ["RearDoorsLocked", "Locked"]
     assert f["daylight"].value is False and f["privacy_mode"].value == "None"
@@ -145,11 +148,11 @@ def test_psa():
     f = snap.fields
     assert snap.raw["unknown"]["value"] == 3
     assert (
-        f["battery_state_of_charge"].value == 78
-        and f["battery_capacity"].value == 36672
-        and f["battery_residual_energy"].value == 24736
+        f["high_voltage_battery_state_of_charge"].value == 78
+        and f["high_voltage_battery_capacity"].value == 36672
+        and f["high_voltage_battery_residual_energy"].value == 24736
     )
-    assert "battery_health_capacity" not in f and "charging_rate" not in f
+    assert "high_voltage_battery_health_capacity" not in f and "charging_rate" not in f
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 0 and f["charging_schedule_count"].value == 0
     assert (
@@ -161,7 +164,7 @@ def test_psa():
     assert f["alarm_status"].value == "Active" and f["outside_temperature"].value == 9
     del raw["preconditioning"], raw["energies"]
     assert normalize("psa", raw).fields["preconditioning_program_1_enabled"].value
-    assert normalize("psa", raw).fields["battery_capacity"].value == 36672
+    assert normalize("psa", raw).fields["high_voltage_battery_capacity"].value == 36672
 
 
 def test_missing_values():

@@ -1,4 +1,11 @@
-# Stellantis Bridge 0.2.7
+# Stellantis Bridge 0.2.8
+
+## Accusensoren
+
+Versie 0.2.8 migreert de technische ID’s naar `high_voltage_battery_*` en
+`12v_battery_*`. De oude `service_battery_voltage` wordt `12v_battery_level` (%)
+en `service_battery_residual` wordt `12v_battery_voltage` (V).
+Beide gezondheidswaarden van de hoogspanningsaccu zijn percentages.
 
 ## Entiteits-ID’s
 

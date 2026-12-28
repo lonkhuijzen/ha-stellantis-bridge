@@ -104,11 +104,11 @@
       "wipers": {
         "name": "Wipers"
       },
-      "service_battery_voltage": {
-        "name": "12V battery voltage (raw)"
+      "12v_battery_level": {
+        "name": "12V battery level"
       },
-      "service_battery_residual": {
-        "name": "12V battery residual (raw)"
+      "12v_battery_voltage": {
+        "name": "12V battery voltage"
       },
       "days_to_service": {
         "name": "Days to service"
@@ -119,19 +119,19 @@
       "preconditioning_status": {
         "name": "Preconditioning status"
       },
-      "battery_capacity": {
+      "high_voltage_battery_capacity": {
         "name": "High-voltage battery capacity"
       },
-      "battery_residual_energy": {
+      "high_voltage_battery_residual_energy": {
         "name": "High-voltage battery residual energy"
       },
-      "battery_health_capacity": {
+      "high_voltage_battery_health_capacity": {
         "name": "High-voltage battery health capacity"
       },
-      "battery_health_resistance": {
+      "high_voltage_battery_health_resistance": {
         "name": "High-voltage battery health resistance"
       },
-      "battery_temperature": {
+      "high_voltage_battery_temperature": {
         "name": "High-voltage battery temperature"
       },
       "charging_cable": {
@@ -170,7 +170,7 @@
       "charging_schedule_count": {
         "name": "Charging schedule count"
       },
-      "battery_state_of_charge": {
+      "high_voltage_battery_state_of_charge": {
         "name": "High-voltage battery charge"
       },
       "electric_range": {
@@ -439,11 +439,11 @@
       "wipers": {
         "name": "Wipers"
       },
-      "service_battery_voltage": {
-        "name": "12V battery voltage (raw)"
+      "12v_battery_level": {
+        "name": "12V battery level"
       },
-      "service_battery_residual": {
-        "name": "12V battery residual (raw)"
+      "12v_battery_voltage": {
+        "name": "12V battery voltage"
       },
       "days_to_service": {
         "name": "Days to service"
@@ -454,19 +454,19 @@
       "preconditioning_status": {
         "name": "Preconditioning status"
       },
-      "battery_capacity": {
+      "high_voltage_battery_capacity": {
         "name": "High-voltage battery capacity"
       },
-      "battery_residual_energy": {
+      "high_voltage_battery_residual_energy": {
         "name": "High-voltage battery residual energy"
       },
-      "battery_health_capacity": {
+      "high_voltage_battery_health_capacity": {
         "name": "High-voltage battery health capacity"
       },
-      "battery_health_resistance": {
+      "high_voltage_battery_health_resistance": {
         "name": "High-voltage battery health resistance"
       },
-      "battery_temperature": {
+      "high_voltage_battery_temperature": {
         "name": "High-voltage battery temperature"
       },
       "charging_cable": {
@@ -505,7 +505,7 @@
       "charging_schedule_count": {
         "name": "Charging schedule count"
       },
-      "battery_state_of_charge": {
+      "high_voltage_battery_state_of_charge": {
         "name": "High-voltage battery charge"
       },
       "electric_range": {
