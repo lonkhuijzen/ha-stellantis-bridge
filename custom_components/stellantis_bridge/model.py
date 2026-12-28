@@ -43,6 +43,28 @@ def slug(s):
     return re.sub("[^a-z0-9]+", "_", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(s)).lower()).strip("_")
 
 
+def _seconds(value):
+    """Parse Stellantis ISO durations without applying timezone offsets."""
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(
+        r"P(?:(\d{1,5})D)?T(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,6}(?:\.\d+)?)S)?",
+        value, re.IGNORECASE,
+    )
+    if not match or not any(match.groups()[1:]):
+        return None
+    days, hours, minutes, seconds = match.groups("0")
+    return ((int(days) * 24 + int(hours)) * 60 + int(minutes)) * 60 + float(seconds)
+
+
+def _clock(value):
+    seconds = _seconds(value)
+    if seconds is None or seconds >= 86400:
+        return value
+    hours, minutes = divmod(int(seconds // 60), 60)
+    return f"{hours:02d}:{minutes:02d}"
+
+
 def normalize(backend, raw, *, correction=True):
     root = obj(raw)
     car = obj(root.get("vehicle")) if backend == "ssdp" else root
@@ -200,7 +222,7 @@ def normalize(backend, raw, *, correction=True):
         add(
             f"preconditioning_program_{slot}_start",
             f"Preconditioning program {slot} start",
-            program.get("start"),
+            _clock(program.get("start")),
             attrs,
         )
         add(
@@ -288,8 +310,6 @@ def normalize(backend, raw, *, correction=True):
             ("plugged", "charging_cable", "Charging cable"),
             ("status", "charging_status", "Charging status"),
             ("chargingMode", "charging_mode", "Charging mode"),
-            ("nextDelayedTime", "charging_delayed_time", "Delayed charging time"),
-            ("remainingTime", "charging_remaining_time", "Remaining charging time"),
         ]:
             read(
                 charging,
@@ -299,6 +319,12 @@ def normalize(backend, raw, *, correction=True):
                 dc="plug" if attr == "plugged" else None,
                 parent=energy,
             )
+        add("charging_delayed_time", "Delayed charging time",
+            _clock(charging.get("nextDelayedTime")), stamp(energy, charging))
+        seconds = _seconds(charging.get("remainingTime"))
+        if seconds is not None:
+            add("charging_remaining_time", "Remaining charging time",
+                round(seconds / 60, 3), stamp(energy, charging), "min", "duration")
         settings = obj(charging.get("settings"))
         for attr, key, name in [
             ("chargeLimit", "charge_limit", "Charge limit"),
@@ -308,7 +334,8 @@ def normalize(backend, raw, *, correction=True):
             read(settings, attr, key, name, parent=energy)
         schedule = charging.get("schedule")
         unitary = obj(obj(schedule).get("unitary"))
-        read(unitary, "start", "charging_schedule_start", "Charging schedule start", parent=energy)
+        add("charging_schedule_start", "Charging schedule start",
+            _clock(unitary.get("start")), stamp(energy, unitary))
         read(
             unitary, "enabled", "charging_schedule_enabled", "Charging schedule enabled", parent=energy
         )

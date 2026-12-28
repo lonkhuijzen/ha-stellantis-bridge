@@ -78,6 +78,11 @@ def test_ssdp():
     snap = normalize("ssdp", raw)
     assert snap.raw is raw
     f = snap.fields
+    assert f["preconditioning_program_1_start"].value == "07:15"
+    assert f["charging_schedule_start"].value == "00:00"
+    assert f["charging_remaining_time"].value == 130
+    assert f["charging_remaining_time"].unit == "min"
+    assert f["charging_remaining_time"].device_class == "duration"
     assert f["high_voltage_battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
@@ -135,7 +140,7 @@ def test_psa():
                 "extension": {
                     "electric": {
                         "battery": legacy["battery"],
-                        "charging": {"chargingRate": 0, "schedule": []},
+                        "charging": {"chargingRate": 0, "schedule": [], "nextDelayedTime": "PT0S"},
                     }
                 },
             }
@@ -164,6 +169,8 @@ def test_psa():
         and f["location"].attributes["heading"] == 126
     )
     assert f["speed"].attributes["createdAt"] == raw["kinetic"]["createdAt"]
+    assert f["preconditioning_program_1_start"].value == "08:15"
+    assert f["charging_delayed_time"].value == "00:00"
     assert f["preconditioning_program_1_start"].attributes["days"] == ["Mon"]
     assert f["alarm_status"].value == "Active" and f["outside_temperature"].value == 9
     del raw["preconditioning"], raw["energies"]
