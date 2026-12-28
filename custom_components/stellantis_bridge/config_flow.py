@@ -2,7 +2,9 @@
 
 from dataclasses import asdict
 
-import probatio as vol
+import aiohttp
+
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -46,7 +48,50 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return await self.async_step_ssdp()
         self._opel = Opel(async_get_clientsession(self.hass), self.data)
         self._login = self._opel.api.login_request()
-        return await self.async_step_callback()
+        return await self.async_step_oauth_mode()
+
+    async def async_step_oauth_mode(self, user_input=None):
+        if user_input is not None:
+            if user_input["manual"]:
+                return await self.async_step_callback()
+            return await self.async_step_oauth_remote()
+        return self.async_show_form(
+            step_id="oauth_mode",
+            data_schema=vol.Schema({vol.Required("manual", default=False): bool}),
+        )
+
+    async def async_step_oauth_remote(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                session = async_get_clientsession(self.hass)
+                self._login = self._opel.api.login_request()
+                async with session.post(
+                    user_input["code_url"],
+                    json={"url": self._login.url, "email": user_input["email"],
+                          "password": user_input["password"]},
+                    timeout=aiohttp.ClientTimeout(total=300),
+                ) as response:
+                    response.raise_for_status()
+                    result = await response.json()
+                state = await self._opel.api.exchange_input(self._login, result["code"])
+                self.data["state"] = state.to_dict()
+                return await self._discover()
+            except AUTH_ERRORS:
+                errors["base"] = "invalid_auth"
+            except (aiohttp.ClientError, TimeoutError, ValueError, KeyError):
+                errors["base"] = "cannot_connect"
+            except API_ERRORS:
+                errors["base"] = "cannot_connect"
+        return self.async_show_form(
+            step_id="oauth_remote",
+            data_schema=vol.Schema({
+                vol.Required("email"): str,
+                vol.Required("password"): SECRET,
+                vol.Required("code_url", default="https://homeassistant-stellantis-vehicles-worker.onrender.com"): str,
+            }),
+            errors=errors,
+        )
 
     async def async_step_ssdp(self, user_input=None):
         errors = {}
