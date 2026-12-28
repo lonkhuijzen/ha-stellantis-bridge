@@ -1,4 +1,4 @@
-"""Export the latest vehicle snapshot without account credentials."""
+"""Export the latest vehicle snapshot without account credentials or GPS coordinates."""
 
 from dataclasses import asdict
 
@@ -10,6 +10,7 @@ REDACT = {
     "accessToken", "refreshToken", "idToken", "token", "authorization",
     "Authorization", "client_secret", "clientSecret", "oauth_code",
     "pin", "pin_code", "sms_code", "_links",
+    "coordinates", "latitude", "longitude", "lat", "lon", "lng",
 }
 
 
@@ -26,7 +27,12 @@ async def async_get_config_entry_diagnostics(hass, entry):
             },
             "raw": snapshot.raw,
             "normalized": {
-                key: asdict(field) for key, field in snapshot.fields.items()
+                key: (
+                    {**asdict(field), "value": "**REDACTED**"}
+                    if key == "location"
+                    else asdict(field)
+                )
+                for key, field in snapshot.fields.items()
             },
         },
         REDACT,
