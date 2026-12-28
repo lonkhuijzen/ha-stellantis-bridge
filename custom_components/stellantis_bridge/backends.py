@@ -25,6 +25,7 @@ class Car:
     remote_id: str
     brand: str
     family: str
+    vehicle_type: str | None = None
 
     @property
     def label(self):
@@ -68,7 +69,7 @@ class Opel:
 
     async def vehicles(self):
         return [
-            Car(v["vin"], v["id"], v.get("brand") or "Opel", v.get("label") or "")
+            Car(v["vin"], v["id"], v.get("brand") or "Opel", v.get("label") or "", v.get("motorization"))
             for v in await self.api.list_vehicles()
         ]
 
