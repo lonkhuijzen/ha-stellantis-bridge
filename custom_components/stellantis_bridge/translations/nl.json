@@ -18,9 +18,9 @@
       },
       "callback": {
         "title": "MyOpel Nederland",
-        "description": "Plak een nieuwe, eenmalige OAuth-code voor MyOpel Nederland, bijvoorbeeld uit de [Stellantis OAuth Helper](https://stelloauth.tollet.me/). Je kunt ook [rechtstreeks bij MyOpel aanmelden]({url}) en de volledige terugkeer-URL van die aanmelding plakken.",
+        "description": "Plak de OAuth-code uit de [Stellantis OAuth Helper](https://stelloauth.tollet.me/) of meld je [rechtstreeks aan]({url}).",
         "data": {
-          "oauth_code": "OAuth-code of volledige terugkeer-URL"
+          "oauth_code": "OAuth-code"
         }
       },
       "vehicle": {
@@ -28,6 +28,21 @@
         "data": {
           "vin": "Voertuig",
           "interval": "Verversingsinterval in seconden (60–86400)"
+        }
+      },
+      "oauth_mode": {
+        "title": "OAuth-aanmelding",
+        "data": {
+          "manual": "Handmatige OAuth-code"
+        }
+      },
+      "oauth_remote": {
+        "title": "MyOpel",
+        "description": "Je e-mailadres en wachtwoord worden naar de opgegeven externe OAuth-service gestuurd om de OAuth-code op te halen.",
+        "data": {
+          "email": "E-mailadres",
+          "password": "Wachtwoord",
+          "code_url": "OAuth service URL"
         }
       }
     },
