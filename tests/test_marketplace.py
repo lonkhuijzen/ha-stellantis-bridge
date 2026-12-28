@@ -32,6 +32,7 @@ def test_marketplace_source_install():
         "config_flow.py",
         "stellantis_psa/__init__.py",
         "stellantis_psa/client.py",
+        "stellantis_psa/profiles.py",
         "translations/nl.json",
         "translations/en.json",
     ]:

@@ -52,6 +52,14 @@ class VehicleCoordinator(DataUpdateCoordinator):
 
 
 async def async_setup_entry(hass, entry):
+    # Entries from 0.1.0/0.1.1 stored these app fields alongside personal tokens.
+    if entry.data["backend"] == "psa" and {"client_id", "client_secret"}.intersection(
+        entry.data
+    ):
+        data = dict(entry.data)
+        data.pop("client_id", None)
+        data.pop("client_secret", None)
+        hass.config_entries.async_update_entry(entry, data=data)
     coordinator = VehicleCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

@@ -17,7 +17,7 @@ def build(output):
         for pattern in ("*.py", "manifest.json", "strings.json", "translations/*.json"):
             for p in sorted((ROOT / COMPONENT).glob(pattern)):
                 z.write(p, p.relative_to(ROOT))
-        for filename in ("__init__.py", "client.py"):
+        for filename in ("__init__.py", "client.py", "profiles.py"):
             z.write(sources / filename, COMPONENT / "stellantis_psa" / filename)
     with ZipFile(output) as z:
         if z.testzip() is not None:
@@ -27,7 +27,7 @@ def build(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "dist" / "ha-stellantis-bridge-0.1.1.zip"
+        "--output", type=Path, default=ROOT / "dist" / "ha-stellantis-bridge-0.1.2.zip"
     )
     args = parser.parse_args()
     build(args.output)

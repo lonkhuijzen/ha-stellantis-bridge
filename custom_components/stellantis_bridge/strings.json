@@ -1,14 +1,46 @@
 {
-  "title":"Stellantis Bridge",
-  "config":{
-    "step":{
-      "user":{"title":"Add a vehicle","data":{"backend":"App"}},
-      "ssdp":{"title":"Jeep 2.0","description":"Sign in with your European Jeep account. Only the session is retained.","data":{"email":"Email","password":"Password"}},
-      "psa":{"title":"MyOpel Netherlands","description":"Enter CLIENT and SECRET from your local psa.py, not your personal password.","data":{"client_id":"Client ID","client_secret":"Client secret"}},
-      "callback":{"title":"Authorize MyOpel","description":"[Open MyOpel login]({url}) in a new tab. Paste the complete mymopsdk://oauth2redirect/nl URL including code and state. After an error use the new link above.","data":{"redirect":"Full redirect URL"}},
-      "vehicle":{"title":"Select a vehicle","data":{"vin":"Vehicle","interval":"Refresh interval in seconds (60–86400)"}}
+  "title": "Stellantis Bridge",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a vehicle",
+        "data": {
+          "backend": "App"
+        }
+      },
+      "ssdp": {
+        "title": "Jeep 2.0",
+        "description": "Sign in with your European Jeep account. Only the session is retained.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "callback": {
+        "title": "MyOpel Netherlands",
+        "description": "Paste a fresh, single-use OAuth code for MyOpel Netherlands, for example from the [Stellantis OAuth Helper](https://stelloauth.tollet.me/). Alternatively, [sign in directly with MyOpel]({url}) and paste the full redirect URL from that login.",
+        "data": {
+          "oauth_code": "OAuth code or full redirect URL"
+        }
+      },
+      "vehicle": {
+        "title": "Select a vehicle",
+        "data": {
+          "vin": "Vehicle",
+          "interval": "Refresh interval in seconds (60–86400)"
+        }
+      }
     },
-    "error":{"cannot_connect":"Stellantis is unreachable or returned invalid data.","invalid_auth":"Check credentials or use a new login link."},
-    "abort":{"no_vehicles":"No vehicles found.","wrong_account":"Original vehicle missing from account.","already_configured":"Vehicle already configured.","reauth_successful":"Reauthentication successful.","unique_id_mismatch":"Vehicle mismatch."}
+    "error": {
+      "cannot_connect": "Stellantis is unreachable or returned invalid data.",
+      "invalid_auth": "Check credentials or use a new login link."
+    },
+    "abort": {
+      "no_vehicles": "No vehicles found.",
+      "wrong_account": "Original vehicle missing from account.",
+      "already_configured": "Vehicle already configured.",
+      "reauth_successful": "Reauthentication successful.",
+      "unique_id_mismatch": "Vehicle mismatch."
+    }
   }
 }

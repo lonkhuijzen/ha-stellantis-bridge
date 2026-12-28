@@ -8,13 +8,15 @@ import math
 import secrets
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field, asdict
-from urllib.parse import parse_qs, quote, urlencode, urlsplit
+from dataclasses import asdict, dataclass, field
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 
 import aiohttp
 
-AUTH = "https://idpcvs.opel.com/am/oauth2"
-REDIRECT = "mymopsdk://oauth2redirect/nl"
+from .profiles import MYOPEL_NL
+
+AUTH = MYOPEL_NL.auth_url
+REDIRECT = MYOPEL_NL.redirect_uri
 VEHICLES = "https://api.groupe-psa.com/connectedcar/v4/user/vehicles"
 
 
@@ -74,7 +76,7 @@ class SessionState:
             ) or not math.isfinite(state.expires_at):
                 raise ValueError
             return state
-        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        except ValueError, TypeError, KeyError, AttributeError, OverflowError:
             raise AuthError("Invalid stored session") from None
 
 
@@ -82,13 +84,17 @@ class Client:
     def __init__(
         self,
         session: aiohttp.ClientSession,
-        client_id: str,
-        client_secret: str,
+        client_id: str | None = None,
+        client_secret: str | None = None,
         state: SessionState | None = None,
         *,
         on_state_change: Callable[[SessionState], None] | None = None,
     ):
         self._session = session
+        if client_id is None and client_secret is None:
+            client_id, client_secret = MYOPEL_NL.client_id, MYOPEL_NL.client_secret
+        if client_id is None or client_secret is None:
+            raise AuthError("Incomplete OAuth client override")
         self._id = client_id.strip()
         self._secret = client_secret.strip()
         if not self._id or not self._secret:
@@ -99,21 +105,61 @@ class Client:
 
     def login_request(self) -> Login:
         state = secrets.token_urlsafe(24)
-        params = dict(
-            client_id=self._id,
-            response_type="code",
-            redirect_uri=REDIRECT,
-            scope="openid profile email",
-            locale="nl-NL",
-            state=state,
-        )
+        params = {
+            "client_id": self._id,
+            "response_type": "code",
+            "redirect_uri": REDIRECT,
+            "scope": "openid profile email",
+            "locale": MYOPEL_NL.locale,
+            "state": state,
+        }
         return Login(AUTH + "/authorize?" + urlencode(params), state)
 
     async def exchange_callback(self, login: Login, callback: str) -> SessionState:
-        code = login.code(callback)
+        return await self._redeem(login.code(callback))
+
+    async def exchange_input(self, login: Login, value: str) -> SessionState:
+        """Accept a manually copied code or a callback from our own login."""
+        value = value.strip()
+        if "://" in value:
+            return await self.exchange_callback(login, value)
+        # A manually supplied opaque code has no associated browser state.
+        # Never retry malformed or foreign callbacks as bare codes.
+        if (
+            not value
+            or any(c in value for c in "?#:")
+            or any(c.isspace() for c in value)
+        ):
+            raise AuthError("Invalid OAuth input")
+        first, _, tail = value.partition("&")
+        if first.startswith("code="):
+            first = first[5:]
+        elif "=" in first.rstrip("="):
+            raise AuthError("Invalid OAuth input")
+        try:
+            extra = parse_qs(tail, keep_blank_values=True, errors="strict")
+            code = unquote(first, errors="strict")
+        except ValueError:
+            raise AuthError("Invalid OAuth input") from None
+        if (
+            set(extra) - {"scope", "state"}
+            or ("state" in extra and extra["state"] != [login.state])
+            or not code
+            or not code.isprintable()
+            or "://" in code
+            or any(c.isspace() for c in code)
+        ):
+            raise AuthError("Invalid OAuth input")
+        return await self._redeem(code)
+
+    async def _redeem(self, code: str) -> SessionState:
         async with self._lock:
             return await self._exchange(
-                dict(grant_type="authorization_code", code=code, redirect_uri=REDIRECT)
+                {
+                    "grant_type": "authorization_code",
+                    "code": code,
+                    "redirect_uri": REDIRECT,
+                }
             )
 
     async def _request(self, method, url, **kwargs):
@@ -132,7 +178,7 @@ class Client:
                 if result.status != 200:
                     raise PSAError(f"PSA HTTP {result.status}")
                 data = await result.json(content_type=None)
-        except (aiohttp.ClientError, TimeoutError, ValueError):
+        except aiohttp.ClientError, TimeoutError, ValueError:
             raise PSAError("PSA connection or decoding failure") from None
         if not isinstance(data, dict):
             raise PSAError("Expected a JSON object")
@@ -150,14 +196,14 @@ class Client:
             ttl = float(data.get("expires_in", 0))
             if not math.isfinite(ttl) or ttl < 0:
                 raise ValueError
-        except (ValueError, TypeError, OverflowError):
+        except ValueError, TypeError, OverflowError:
             raise PSAError("Invalid expires_in") from None
         state = SessionState.from_dict(
-            dict(
-                access_token=data.get("access_token"),
-                refresh_token=data.get("refresh_token") or form.get("refresh_token"),
-                expires_at=time.time() + ttl,
-            )
+            {
+                "access_token": data.get("access_token"),
+                "refresh_token": data.get("refresh_token") or form.get("refresh_token"),
+                "expires_at": time.time() + ttl,
+            }
         )
         self.state = state
         if self._save:
@@ -173,7 +219,10 @@ class Client:
                 return state
             if state is rejected or time.time() + 60 >= state.expires_at:
                 return await self._exchange(
-                    dict(grant_type="refresh_token", refresh_token=state.refresh_token)
+                    {
+                        "grant_type": "refresh_token",
+                        "refresh_token": state.refresh_token,
+                    }
                 )
             return state
 
@@ -184,10 +233,10 @@ class Client:
                 return await self._request(
                     "GET",
                     url,
-                    params={"client_id": self._id, "locale": "nl-NL"},
+                    params={"client_id": self._id, "locale": MYOPEL_NL.locale},
                     headers={
                         "Authorization": "Bearer " + state.access_token,
-                        "x-introspect-realm": "clientsB2COpel",
+                        "x-introspect-realm": MYOPEL_NL.realm,
                         "Accept": "application/hal+json",
                         "User-Agent": "okhttp/4.8.0",
                     },

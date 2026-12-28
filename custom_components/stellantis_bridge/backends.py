@@ -64,13 +64,7 @@ class Jeep:
 class Opel:
     def __init__(self, session, data, save=None):
         state = SessionState.from_dict(data["state"]) if "state" in data else None
-        self.api = Client(
-            session,
-            data["client_id"],
-            data["client_secret"],
-            state,
-            on_state_change=save,
-        )
+        self.api = Client(session, state=state, on_state_change=save)
 
     async def vehicles(self):
         return [

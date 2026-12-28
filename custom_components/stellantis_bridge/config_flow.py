@@ -44,7 +44,9 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _credentials(self):
         if self.data["backend"] == "ssdp":
             return await self.async_step_ssdp()
-        return await self.async_step_psa()
+        self._opel = Opel(async_get_clientsession(self.hass), self.data)
+        self._login = self._opel.api.login_request()
+        return await self.async_step_callback()
 
     async def async_step_ssdp(self, user_input=None):
         errors = {}
@@ -66,31 +68,12 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_psa(self, user_input=None):
-        errors = {}
-        if user_input is not None:
-            self.data.pop("state", None)
-            self.data.update(user_input)
-            try:
-                self._opel = Opel(async_get_clientsession(self.hass), self.data)
-                self._login = self._opel.api.login_request()
-                return await self.async_step_callback()
-            except AUTH_ERRORS:
-                errors["base"] = "invalid_auth"
-        return self.async_show_form(
-            step_id="psa",
-            data_schema=vol.Schema(
-                {vol.Required("client_id"): str, vol.Required("client_secret"): SECRET}
-            ),
-            errors=errors,
-        )
-
     async def async_step_callback(self, user_input=None):
         errors = {}
         if user_input is not None:
             try:
-                state = await self._opel.api.exchange_callback(
-                    self._login, user_input["redirect"]
+                state = await self._opel.api.exchange_input(
+                    self._login, user_input["oauth_code"]
                 )
                 self.data["state"] = state.to_dict()
                 return await self._discover()
@@ -101,7 +84,7 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._login = self._opel.api.login_request()
         return self.async_show_form(
             step_id="callback",
-            data_schema=vol.Schema({vol.Required("redirect"): SECRET}),
+            data_schema=vol.Schema({vol.Required("oauth_code"): SECRET}),
             description_placeholders={"url": self._login.url},
             errors=errors,
         )

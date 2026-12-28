@@ -41,30 +41,26 @@ async def test_platforms(tmp_path, monkeypatch):
             )
             assert result["step_id"] == "user"
             result = await submit({"backend": backend})
-            assert result["step_id"] == backend
             if backend == "ssdp":
+                assert result["step_id"] == "ssdp"
                 result = await submit(
                     {"email": "example@example.invalid", "password": "testing"}
                 )
             else:
-                result = await submit({"client_id": "test", "client_secret": "example"})
                 assert result["step_id"] == "callback"
-                state = parse_qs(
-                    urlsplit(result["description_placeholders"]["url"]).query
-                )["state"][0]
+                assert set(result["data_schema"].schema) == {"oauth_code"}
                 result = await submit(
-                    {
-                        "redirect": "mymopsdk://oauth2redirect/nl?code=fake&state="
-                        + state
-                    }
+                    {"oauth_code": "mymopsdk://oauth2redirect/nl?code=fake&state=wrong"}
                 )
+                assert result["errors"] == {"base": "invalid_auth"}
+                result = await submit({"oauth_code": "one-time-example"})
             assert result["step_id"] == "vehicle", result
             result = await submit({"vin": vin, "interval": 300})
             assert result["type"] == "create_entry", result
             entry = result["result"]
             await hass.async_block_till_done()
             assert entry.state == config_entries.ConfigEntryState.LOADED
-            assert "password" not in entry.data and "redirect" not in entry.data
+            assert "password" not in entry.data and "oauth_code" not in entry.data
 
             def entity(domain, key):
                 name = er.async_get(hass).async_get_entity_id(
@@ -93,9 +89,44 @@ async def test_platforms(tmp_path, monkeypatch):
             del electric["charging"]["remainingTime"]
             await entry.runtime_data.async_refresh()
             assert entity("sensor", "remaining_time").state == "unavailable"
+            if backend == "psa":
+                assert (
+                    "client_id" not in entry.data and "client_secret" not in entry.data
+                )
+                previous = dict(entry.data)
+                hass.config_entries.async_update_entry(
+                    entry,
+                    data={**previous, "client_id": "legacy", "client_secret": "legacy"},
+                )
             assert await hass.config_entries.async_reload(entry.entry_id)
+            if backend == "psa":
+                assert dict(entry.data) == previous
             await hass.async_block_till_done()
             assert entity("sensor", "electric_level").state == "67"
+            if backend == "psa":
+                result = await hass.config_entries.flow.async_init(
+                    DOMAIN,
+                    context={
+                        "source": "reauth",
+                        "entry_id": entry.entry_id,
+                        "unique_id": entry.unique_id,
+                    },
+                    data=entry.data,
+                )
+                assert result["step_id"] == "callback"
+                state = parse_qs(
+                    urlsplit(result["description_placeholders"]["url"]).query
+                )["state"][0]
+                result = await submit(
+                    {
+                        "oauth_code": "mymopsdk://oauth2redirect/nl?code=second&state="
+                        + state
+                    }
+                )
+                assert result["reason"] == "reauth_successful"
+                await hass.async_block_till_done()
+                assert entry.state == config_entries.ConfigEntryState.LOADED
+                assert not {"client_id", "client_secret"}.intersection(entry.data)
             assert await hass.config_entries.async_unload(entry.entry_id)
 
         electric = {
@@ -136,6 +167,8 @@ async def test_platforms(tmp_path, monkeypatch):
 
         async def request(self, method, url, **kwargs):
             if method == "POST":
+                assert url == "https://idpcvs.opel.com/am/oauth2/access_token"
+                assert kwargs["data"]["code"] in ("one-time-example", "second")
                 return {
                     "access_token": "fake",
                     "refresh_token": "fake",

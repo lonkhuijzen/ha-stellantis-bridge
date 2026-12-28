@@ -1,4 +1,4 @@
-# Stellantis Bridge 0.1.1
+# Stellantis Bridge 0.1.2
 
 Alleen-lezen Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en
 **MyOpel (PSA Nederland)**. Per configuratie kies je één voertuig. De VIN bepaalt
@@ -21,16 +21,20 @@ Zodra de repository openbaar is:
 1. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → Stellantis Bridge**.
 2. Kies **Jeep 2.0**. Vul e-mailadres en wachtwoord in. Kies de Jeep en het interval.
    De integratie bewaart de SSDP-sessie, zonder wachtwoord, PIN of SMS-registratie.
-3. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. Neem de OAuth-waarden
-   `CLIENT` en `SECRET` uit je eigen `psa_scripts/psa.py` over. Open de getoonde
-   aanmeldlink op je desktop. Plak na het aanmelden de volledige terugkeer-URL
-   `mymopsdk://oauth2redirect/nl?code=…&state=…` in het formulier.
-   Als de browser geen handler heeft, staat de URL van de laatste omleiding in
-   de ontwikkelaarstools onder Netwerk, bij de Location-header van de redirect
-   (schakel log bewaren vóór het aanmelden in). Selecteer de Opel en het interval.
-   Gebruik per aanmelding een nieuwe link. Kopieer geen tokens uit een andere installatie.
+3. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. De PSA-library selecteert het Nederlandse
+   MyOpel-profiel automatisch. Plak een nieuwe, eenmalige OAuth-code voor
+   MyOpel Nederland. Hiervoor kun je de [Stellantis OAuth Helper](https://stelloauth.tollet.me/)
+   gebruiken. Dit is een externe dienst. De integratie roept die dienst zelf niet aan.
+   De code wordt rechtstreeks bij de MyOpel-tokenserver ingewisseld.
+   Als alternatief kun je de aanmeldlink van MyOpel in het formulier gebruiken
+   en de volledige terugkeer-URL van diezelfde sessie plakken. Bij een volledige
+   URL controleert de library ook de redirect en de OAuth-state.
+   Kies daarna het voertuig en het interval.
 
-Home Assistant bewaart sessietokens en de PSA-appgegevens in de configuratie-entry.
+Home Assistant bewaart de persoonlijke sessietokens in de configuratie-entry.
+De gedeelde MyOpel-appgegevens zitten in de meegeleverde PSA-library.
+Bij het laden van oude MyOpel-configuraties verwijdert de integratie de twee
+oude invoervelden uit de actieve entry en behoudt ze de sessie en voertuigkeuze.
 Bescherm de configuratiemap en back-ups. De tracker kan locatiegeschiedenis opbouwen.
 De API-clients vernieuwen tokens. Bij een verlopen of geweigerde sessie is opnieuw
 aanmelden via Home Assistant nodig. Standaard wordt de Jeep elke 300 seconden en
@@ -61,7 +65,7 @@ de Opel elke 60 seconden uitgelezen. Polling leest de laatste cloudstatus en wek
 
 Home Assistant installeert `py-stellantis-ssdp==0.3.5` als externe dependency.
 De map `custom_components/stellantis_bridge/stellantis_psa/` bevat de broncode
-van py-stellantis-psa 0.1.0 (commit `107de95093c2de1ff24eb1f68791984f7e2e36bb`).
+van py-stellantis-psa 0.1.1 (commit `d96f4197b7558c934d85b68fabfa7003536bfe19`).
 De Marketplace installeert die map direct mee. De integratie hoeft geen andere
 GitHub-repository te lezen. Werk bij een wijziging van de PSA-client de kopie
 en de commitreferentie samen bij.
