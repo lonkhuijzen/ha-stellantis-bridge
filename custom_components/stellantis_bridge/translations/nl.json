@@ -1,0 +1,14 @@
+{
+  "title":"Stellantis Bridge",
+  "config":{
+    "step":{
+      "user":{"title":"Voertuig toevoegen","data":{"backend":"App"}},
+      "ssdp":{"title":"Jeep 2.0","description":"Meld je aan met je Europese Jeep-account. Alleen de sessie wordt bewaard.","data":{"email":"E-mailadres","password":"Wachtwoord"}},
+      "psa":{"title":"MyOpel Nederland","description":"Neem CLIENT en SECRET over uit je lokale psa.py. Dit zijn de OAuth-appgegevens. Gebruik hier geen MyOpel-wachtwoord.","data":{"client_id":"Client-ID","client_secret":"Clientgeheim"}},
+      "callback":{"title":"Toestemming via MyOpel","description":"[Open de MyOpel-aanmelding]({url}) in een nieuw tabblad. Kopieer na aanmelding de volledige URL die begint met mymopsdk://oauth2redirect/nl, inclusief code en state. Gebruik bij een fout de nieuwe link hierboven.","data":{"redirect":"Volledige terugkeer-URL"}},
+      "vehicle":{"title":"Voertuig selecteren","data":{"vin":"Voertuig","interval":"Verversingsinterval in seconden (60–86400)"}}
+    },
+    "error":{"cannot_connect":"Stellantis is niet bereikbaar of gaf een ongeldig antwoord.","invalid_auth":"Aanmelding mislukt. Controleer je gegevens of gebruik een nieuwe aanmeldlink."},
+    "abort":{"no_vehicles":"Geen voertuigen gevonden.","wrong_account":"Dit account bevat het oorspronkelijke voertuig niet.","already_configured":"Dit voertuig is al toegevoegd.","reauth_successful":"Opnieuw aangemeld.","unique_id_mismatch":"Het voertuig komt niet overeen."}
+  }
+}

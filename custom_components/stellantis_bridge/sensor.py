@@ -1,0 +1,17 @@
+from homeassistant.components.sensor import SensorEntity
+
+from .entity import CarEntity, setup
+
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    setup(entry, async_add_entities, "sensor", TelemetrySensor)
+
+
+class TelemetrySensor(CarEntity, SensorEntity):
+    def __init__(self, coordinator, key, field):
+        super().__init__(coordinator, key, field)
+        self._attr_native_unit_of_measurement = field.unit
+
+    @property
+    def native_value(self):
+        return self.field.value if self.field else None

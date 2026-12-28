@@ -1,0 +1,175 @@
+"""Anonymized examples of the two source shapes."""
+
+import pytest
+
+from custom_components.stellantis_bridge.model import normalize
+
+
+def test_ssdp():
+    timestamp = "2026-01-02T03:04:05.001Z"
+    electric = {
+        "battery": {
+            "load": {"residual": 13160},
+            "health": {"capacity": 97, "resistance": 100},
+            "temperature": {"average": 23},
+        },
+        "charging": {
+            "plugged": True,
+            "status": "InProgress",
+            "remainingTime": "PT2H10M",
+            "chargingSpeed": 12,
+            "chargingMode": "No",
+            "schedule": {"unitary": {"start": "PT0S", "enabled": True}},
+            "settings": {
+                "chargeLimit": "High",
+                "chargingSpeed": 12,
+                "chargingMode": "No",
+            },
+        },
+    }
+    raw = {
+        "updatedAt": timestamp,
+        "createdAt": timestamp,
+        "vehicle": {
+            "energies": [
+                {"type": "Fuel", "level": 100, "autonomy": 849},
+                {
+                    "type": "Electric",
+                    "level": 67,
+                    "autonomy": 48,
+                    "extension": {"electric": electric},
+                },
+            ],
+            "battery": {"voltage": 99, "residual": 15.2},
+            "doorsState": {
+                "opening": [{"identifier": "RearWindow", "state": "Closed"}],
+                "lockedState": ["RearDoorsLocked", "Locked"],
+            },
+            "windowsState": {
+                "opening": [{"identifier": "RearWindow", "state": "Closed"}]
+            },
+            "powerTrain": {"gmpStatus": "NotRunning"},
+            "wipingBlades": {"active": False},
+            "maintenance": {
+                "daysBeforeMaintenance": 313,
+                "mileageBeforeMaintenance": 20740,
+            },
+            "tyreState": {"states": [{"id": "FrontLeft", "status": "Normal"}]},
+            "preconditioning": {
+                "airConditioning": {
+                    "programs": [
+                        {
+                            "slot": 1,
+                            "start": "PT7H15M",
+                            "enabled": False,
+                            "occurrence": {"day": ["Mon"]},
+                        }
+                    ]
+                }
+            },
+            "location": {
+                "geometry": {"coordinates": [5, 52]},
+                "properties": {"fixStatus": "3D"},
+            },
+        },
+        "environment": {"luminosity": {"day": False}},
+        "privacy": {"state": "None"},
+    }
+    snap = normalize("ssdp", raw)
+    assert snap.raw is raw
+    f = snap.fields
+    assert f["electric_level"].value == 67 and f["fuel_range"].value == 849
+    assert f["charging_speed"].value == 12 and "charging_rate" not in f
+    assert f["health_capacity"].value == 97 and "load_capacity" not in f
+    assert f["battery_temperature"].value == 23 and f["load_residual"].value == 13160
+    assert f["service_residual"].value == 15.2 and f["service_voltage"].unit is None
+    assert f["window_rearwindow"].value == f["door_rearwindow"].value == "Closed"
+    assert f["door_locks"].attributes["states"] == ["RearDoorsLocked", "Locked"]
+    assert f["daylight"].value is False and f["privacy"].value == "None"
+    assert f["program_1_enabled"].attributes["days"] == ["Mon"]
+    assert f["schedule_enabled"].value is True and f["charge_limit"].value == "High"
+    assert f["location"].value == (52, 5) and f["tyre_frontleft"].value == "Normal"
+    assert f["updated"].value.microsecond == 1000
+    assert "createdAt" not in f["location"].attributes
+
+
+def test_psa():
+    legacy = {
+        "type": "Electric",
+        "level": 78,
+        "battery": {"load": {"capacity": 36672, "residual": 24736}},
+    }
+    climate = {
+        "airConditioning": {
+            "status": "Disabled",
+            "programs": [
+                {
+                    "slot": 1,
+                    "start": "PT8H15M",
+                    "enabled": True,
+                    "recurrence": "Daily",
+                    "occurence": {"day": ["Mon"]},
+                }
+            ],
+        }
+    }
+    raw = {
+        "lastPosition": {
+            "geometry": {"coordinates": [5, 52, 0]},
+            "properties": {"heading": 126, "signalQuality": 9},
+        },
+        "kinetic": {"createdAt": "2026-06-01T06:35:14Z", "speed": 0, "moving": False},
+        "updatedAt": "2026-12-28T15:49:56Z",
+        "energy": [legacy],
+        "energies": [
+            {
+                "type": "Electric",
+                "level": 78,
+                "autonomy": 244,
+                "extension": {
+                    "electric": {
+                        "battery": legacy["battery"],
+                        "charging": {"chargingRate": 0, "schedule": []},
+                    }
+                },
+            }
+        ],
+        "preconditioning": climate,
+        "preconditionning": climate,
+        "alarm": {"status": {"activation": "Active"}},
+        "environment": {"air": {"temp": 9}},
+        "unknown": {"value": 3},
+    }
+    snap = normalize("psa", raw)
+    f = snap.fields
+    assert snap.raw["unknown"]["value"] == 3
+    assert (
+        f["electric_level"].value == 78
+        and f["load_capacity"].value == 36672
+        and f["load_residual"].value == 24736
+    )
+    assert "health_capacity" not in f and "charging_speed" not in f
+    assert f["charging_rate"].value == 0 and f["schedule_count"].value == 0
+    assert (
+        f["location"].attributes["altitude"] == 0
+        and f["location"].attributes["heading"] == 126
+    )
+    assert f["speed"].attributes["createdAt"] == raw["kinetic"]["createdAt"]
+    assert f["program_1_start"].attributes["days"] == ["Mon"]
+    assert f["alarm"].value == "Active" and f["outside_temperature"].value == 9
+    del raw["preconditioning"], raw["energies"]
+    assert normalize("psa", raw).fields["program_1_enabled"].value
+    assert normalize("psa", raw).fields["load_capacity"].value == 36672
+
+
+def test_missing_values():
+    with pytest.raises(ValueError):
+        normalize("ssdp", {"vehicle": {}})
+    fields = normalize(
+        "psa",
+        {
+            "kinetic": {"moving": False},
+            "lastPosition": {"geometry": {"coordinates": [300, 200]}},
+        },
+    ).fields
+    assert list(fields) == ["moving"]
