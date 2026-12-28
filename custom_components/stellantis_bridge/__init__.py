@@ -110,15 +110,32 @@ _LEGACY_KEYS = frozenset({
 def _remove_legacy_entities(hass, entry, vin):
     registry = er.async_get(hass)
     prefix = f"{vin}_"
-    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+    entries = er.async_entries_for_config_entry(registry, entry.entry_id)
+    # Remove obsolete duplicates first so their object IDs can be reused.
+    for entity in sorted(entries, key=lambda e: e.unique_id != prefix + "charging_rate"):
         if entity.platform != DOMAIN or not entity.unique_id.startswith(prefix):
             continue
         key = entity.unique_id[len(prefix):]
-        if key == "charging_rate":
-            # Keep the existing entity_id, history and user customisations.
-            target = f"{vin}_charging_speed"
-            if registry.async_get_entity_id("sensor", DOMAIN, target) is None:
-                registry.async_update_entity(entity.entity_id, new_unique_id=target)
+        if key in ("charging_rate", "charging_speed") and entity.entity_id.startswith("sensor."):
+            target = prefix + "charging_speed"
+            changes = {}
+            if key == "charging_rate":
+                existing = registry.async_get_entity_id("sensor", DOMAIN, target)
+                if existing:
+                    if registry.async_get(existing).config_entry_id == entry.entry_id:
+                        registry.async_remove(entity.entity_id)
+                    continue
+                changes["new_unique_id"] = target
+            # Also correct entries already migrated by 0.2.5.
+            desired = re.sub(
+                r"_(?:laadtempo|laadsnelheid|charging_rate|charging_speed)(?:_\d+)?$",
+                "_charging_speed", entity.entity_id,
+            )
+            if desired != entity.entity_id and registry.async_get(desired) is None:
+                if hass.states.async_available(desired):
+                    changes["new_entity_id"] = desired
+            if changes:
+                registry.async_update_entity(entity.entity_id, **changes)
             continue
         if (
             key in _LEGACY_KEYS

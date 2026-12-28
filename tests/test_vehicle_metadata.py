@@ -56,19 +56,47 @@ async def test_space_unavailable():
         assert await jeep_metadata(None, "name", "password", ["car"]) == {}
 
 
-def test_charging_rate_migration():
+@pytest.mark.parametrize("old, suffix", [
+    ("charging_rate", "laadtempo"), ("charging_rate", "charging_rate"),
+    ("charging_speed", "laadsnelheid"), ("charging_speed", "laadtempo"),
+    ("charging_speed", "charging_speed"), ("charging_speed", "charging_speed_2"),
+])
+def test_charging_rate_migration(old, suffix):
     from custom_components.stellantis_bridge import _remove_legacy_entities, er
 
-    entity = SimpleNamespace(platform="stellantis_bridge", unique_id="car_charging_rate",
-                             entity_id="sensor.corsa_laadtempo")
+    entity = SimpleNamespace(platform="stellantis_bridge", unique_id="car_" + old,
+                             entity_id="sensor.corsa_" + suffix)
     entry = SimpleNamespace(entry_id="entry")
+    hass = SimpleNamespace(states=SimpleNamespace(async_available=lambda _: True))
     with patch.object(er, "async_get") as get, patch.object(
         er, "async_entries_for_config_entry", return_value=[entity]
     ):
         registry = get.return_value
         registry.async_get_entity_id.return_value = None
-        _remove_legacy_entities(None, entry, "car")
-        registry.async_update_entity.assert_called_once_with(
-            entity.entity_id, new_unique_id="car_charging_speed"
-        )
+        registry.async_get.return_value = None
+        _remove_legacy_entities(hass, entry, "car")
+        if suffix == "charging_speed":
+            registry.async_update_entity.assert_not_called()
+        else:
+            extra = {"new_unique_id": "car_charging_speed"} if old == "charging_rate" else {}
+            registry.async_update_entity.assert_called_once_with(
+                entity.entity_id, new_entity_id="sensor.corsa_charging_speed", **extra
+            )
         registry.async_remove.assert_not_called()
+
+
+def test_remove_duplicate_rate():
+    from custom_components.stellantis_bridge import _remove_legacy_entities, er
+
+    old = SimpleNamespace(platform="stellantis_bridge", unique_id="car_charging_rate",
+                          entity_id="sensor.corsa_laadtempo")
+    entry = SimpleNamespace(entry_id="entry")
+    with patch.object(er, "async_get") as get, patch.object(
+        er, "async_entries_for_config_entry", return_value=[old]
+    ):
+        registry = get.return_value
+        registry.async_get_entity_id.return_value = "sensor.corsa_charging_speed"
+        registry.async_get.return_value.config_entry_id = entry.entry_id
+        _remove_legacy_entities(None, entry, "car")
+        registry.async_remove.assert_called_once_with(old.entity_id)
+        registry.async_update_entity.assert_not_called()
