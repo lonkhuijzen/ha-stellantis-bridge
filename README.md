@@ -1,17 +1,27 @@
-# Stellantis Bridge 0.1.0
+# Stellantis Bridge 0.1.1
 
 Alleen-lezen Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en
 **MyOpel (PSA Nederland)**. Per configuratie kies je één voertuig. De VIN bepaalt
 de identiteit van apparaat en entiteiten. Beide accounts kunnen tegelijk actief zijn.
 
-## Installatie
+## Home Assistant Marketplace
 
-1. Pak de gebouwde zip uit in de configuratiemap van Home Assistant. Controleer het pad
-   `/config/custom_components/stellantis_bridge/manifest.json`. Behoud andere integraties.
-2. Herstart Home Assistant. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → Stellantis Bridge**.
-3. Kies **Jeep 2.0**. Vul e-mailadres en wachtwoord in. Kies de Jeep en het interval.
+Voor Home Assistant 2026.12.3 of nieuwer. De Marketplace kan alleen openbare
+GitHub-repositories ophalen. Zolang deze repository privé is, werkt toevoegen
+via een link niet. Opname in de centrale catalogus is een aparte stap.
+
+Zodra de repository openbaar is:
+
+1. Open **Instellingen → Marketplace → Toevoegen via link** en koppel GitHub indien nodig.
+2. Voer `lonkhuijzen/ha-stellantis-bridge` in en kies **Toevoegen**. Kies als type **Integratie** als de Marketplace daarom vraagt.
+3. Open **Stellantis Bridge**, installeer de integratie en volg de melding over herstarten.
+
+## Configuratie
+
+1. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → Stellantis Bridge**.
+2. Kies **Jeep 2.0**. Vul e-mailadres en wachtwoord in. Kies de Jeep en het interval.
    De integratie bewaart de SSDP-sessie, zonder wachtwoord, PIN of SMS-registratie.
-4. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. Neem de OAuth-waarden
+3. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. Neem de OAuth-waarden
    `CLIENT` en `SECRET` uit je eigen `psa_scripts/psa.py` over. Open de getoonde
    aanmeldlink op je desktop. Plak na het aanmelden de volledige terugkeer-URL
    `mymopsdk://oauth2redirect/nl?code=…&state=…` in het formulier.
@@ -49,18 +59,19 @@ de Opel elke 60 seconden uitgelezen. Polling leest de laatste cloudstatus en wek
 
 ## Broncode en tests
 
-Externe dependency: `py-stellantis-ssdp==0.3.5`. De aparte private
-[PSA-library](https://github.com/lonkhuijzen/py-stellantis-psa/tree/107de95093c2de1ff24eb1f68791984f7e2e36bb)
-wordt bij het bouwen meegeleverd. Gebruik de installatie-zip, niet GitHubs standaard
-broncode-zip. Home Assistant heeft geen GitHub-token nodig.
+Home Assistant installeert `py-stellantis-ssdp==0.3.5` als externe dependency.
+De map `custom_components/stellantis_bridge/stellantis_psa/` bevat de broncode
+van py-stellantis-psa 0.1.0 (commit `107de95093c2de1ff24eb1f68791984f7e2e36bb`).
+De Marketplace installeert die map direct mee. De integratie hoeft geen andere
+GitHub-repository te lezen. Werk bij een wijziging van de PSA-client de kopie
+en de commitreferentie samen bij.
 
-Met beide repositories naast elkaar, Python 3.14 en een virtuele omgeving vanuit deze repository:
+Tests met Python 3.14 in een virtuele omgeving vanuit deze repository:
 
 ```sh
-python -m pip install ../py-stellantis-psa py-stellantis-ssdp==0.3.5 homeassistant==2026.12.3 pytest pytest-asyncio
+python -m pip install py-stellantis-ssdp==0.3.5 homeassistant==2026.12.3 aiogithubapi==26.0.0 pytest pytest-asyncio
 python -m pytest -q
-python build_zip.py ../py-stellantis-psa
 ```
 
-De map `dist` bevat de installatie-zip. De test gebruikt HA Core met gesimuleerde
-Stellantis-antwoorden, zonder live aanmelding of toegang tot een echt voertuig.
+De tests draaien in HA Core met gesimuleerde Stellantis-antwoorden, zonder
+live aanmelding of toegang tot een echt voertuig.

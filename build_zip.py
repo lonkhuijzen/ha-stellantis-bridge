@@ -1,4 +1,4 @@
-"""Build from an adjacent PSA source checkout without embedding git credentials."""
+"""Optional local archive of the same files the Marketplace installs."""
 
 import argparse
 from pathlib import Path
@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parent
 COMPONENT = Path("custom_components/stellantis_bridge")
 
 
-def build(psa, output):
-    sources = psa / "src" / "stellantis_psa"
+def build(output):
+    sources = ROOT / COMPONENT / "stellantis_psa"
     if not (sources / "client.py").is_file() or not (sources / "__init__.py").is_file():
-        raise ValueError("Expected a py-stellantis-psa source checkout")
+        raise ValueError("Missing bundled PSA module")
     output.parent.mkdir(exist_ok=True, parents=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as z:
         for pattern in ("*.py", "manifest.json", "strings.json", "translations/*.json"):
@@ -26,9 +26,8 @@ def build(psa, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("psa", type=Path)
     parser.add_argument(
-        "--output", type=Path, default=ROOT / "dist" / "ha-stellantis-bridge-0.1.0.zip"
+        "--output", type=Path, default=ROOT / "dist" / "ha-stellantis-bridge-0.1.1.zip"
     )
     args = parser.parse_args()
-    build(args.psa, args.output)
+    build(args.output)

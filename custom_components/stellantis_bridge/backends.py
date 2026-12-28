@@ -13,12 +13,7 @@ from stellantis_ssdp import (
     password_login,
 )
 
-try:
-    from .stellantis_psa import AuthError, Client, PSAError, SessionState
-except ModuleNotFoundError as err:
-    if err.name != __package__ + ".stellantis_psa":
-        raise
-    from stellantis_psa import AuthError, Client, PSAError, SessionState
+from .stellantis_psa import AuthError, Client, PSAError, SessionState
 
 AUTH_ERRORS = (AuthenticationError, AuthError)
 API_ERRORS = (SSDPError, PSAError, TimeoutError)
