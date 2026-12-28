@@ -1,4 +1,6 @@
-# Stellantis Bridge 0.2.15
+# Stellantis Bridge 0.2.16
+
+De platformsensor toont voor MyOpel de gebruikte API-koppeling (PSA) en voor Jeep het veld `sdp` uit SPACE.
 
 ## Diagnostiek
 

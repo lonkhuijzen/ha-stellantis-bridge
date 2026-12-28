@@ -42,7 +42,7 @@ def test_jeep():
     assert jeep_profile(detail, {}, "other") == {}
     assert meta["visual"] == url
     snapshot = SimpleNamespace(fields={})
-    coordinator = SimpleNamespace(metadata=meta, car=SimpleNamespace(vehicle_type="Hybrid"))
+    coordinator = SimpleNamespace(backend="ssdp", metadata=meta, car=SimpleNamespace(vehicle_type="Hybrid"))
     VehicleCoordinator.add_metadata(coordinator, snapshot)
     assert snapshot.fields["motorization"].value == "PHEV"
     assert snapshot.fields["supported_features"].attributes == {"codes": ["CHARGE_STATUS"]}
@@ -100,3 +100,15 @@ def test_remove_duplicate_rate():
         _remove_legacy_entities(None, entry, "car")
         registry.async_remove.assert_called_once_with(old.entity_id)
         registry.async_update_entity.assert_not_called()
+
+
+@pytest.mark.parametrize("backend, metadata, expected", [
+    ("psa", {}, "PSA"),
+    ("ssdp", {"platform": "SSDP"}, "SSDP"),
+])
+def test_platform(backend, metadata, expected):
+    snapshot = SimpleNamespace(fields={})
+    coordinator = SimpleNamespace(backend=backend, metadata=metadata,
+                                  car=SimpleNamespace(vehicle_type=None))
+    VehicleCoordinator.add_metadata(coordinator, snapshot)
+    assert snapshot.fields["platform"].value == expected

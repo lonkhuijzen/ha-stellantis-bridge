@@ -63,6 +63,8 @@ class VehicleCoordinator(DataUpdateCoordinator):
 
     def add_metadata(self, snapshot):
         fields = {**self.metadata}
+        if self.backend == "psa":
+            fields["platform"] = "PSA"
         if self.car.vehicle_type:
             fields.setdefault("motorization", self.car.vehicle_type)
         for key in ("motorization", "platform", "charging_connector", "association_method",
