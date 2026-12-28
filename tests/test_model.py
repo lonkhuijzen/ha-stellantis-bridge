@@ -224,3 +224,11 @@ def test_only_high_voltage_soc_is_a_battery_sensor(backend):
     ]
     assert fields["12v_battery_level"].value == 80
     assert fields["12v_battery_level"].unit == "%"
+
+
+@pytest.mark.parametrize("value", [0.0, -2.5, 1.8])
+def test_ssdp_acceleration(value):
+    raw = {"vehicle": {"kinetic": {"acceleration": value}}}
+    field = normalize("ssdp", raw).fields["acceleration"]
+    assert field.value == value
+    assert field.unit == "m/s²"

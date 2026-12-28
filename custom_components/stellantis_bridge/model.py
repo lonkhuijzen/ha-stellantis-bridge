@@ -95,7 +95,7 @@ def normalize(backend, raw, *, correction=True):
     motion = obj(car.get("kinetic"))
     read(motion, "moving", "moving", "Moving", dc="moving")
     read(motion, "speed", "speed", "Speed", "km/h", "speed")
-    read(motion, "acceleration", "acceleration", "Acceleration")
+    read(motion, "acceleration", "acceleration", "Acceleration", "m/s²")
     read(obj(obj(car.get("alarm")).get("status")), "activation", "alarm_status", "Alarm status")
     read(obj(car.get("powerTrain")), "gmpStatus", "powertrain_status", "Powertrain status")
     read(obj(car.get("wipingBlades")), "active", "wipers", "Wipers")
