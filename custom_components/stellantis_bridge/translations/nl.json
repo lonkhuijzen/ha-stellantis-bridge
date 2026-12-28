@@ -69,7 +69,16 @@
         "name": "Telemetrie aangemaakt"
       },
       "privacy_mode": {
-        "name": "Privacymodus"
+        "name": "Privacymodus",
+        "state": {
+          "None": "Geen",
+          "Full": "Volledig",
+          "Private": "Privé",
+          "Public": "Openbaar",
+          "Geolocation": "Locatie",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "daylight": {
         "name": "Daglicht"
@@ -78,10 +87,30 @@
         "name": "Buitentemperatuur"
       },
       "ignition": {
-        "name": "Contact"
+        "name": "Contact",
+        "state": {
+          "Stop": "Uit",
+          "Start": "Starten",
+          "On": "Aan",
+          "Off": "Uit",
+          "Running": "Actief",
+          "Contact": "Contact aan",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "service_type": {
-        "name": "Servicetype"
+        "name": "Servicetype",
+        "state": {
+          "Electric": "Elektrisch",
+          "Hybrid": "Hybride",
+          "Thermic": "Verbrandingsmotor",
+          "Fuel": "Brandstof",
+          "PHEV": "Plug-inhybride",
+          "BEV": "Volledig elektrisch",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "odometer": {
         "name": "Kilometerstand"
@@ -96,10 +125,29 @@
         "name": "Acceleratie"
       },
       "alarm_status": {
-        "name": "Alarmstatus"
+        "name": "Alarmstatus",
+        "state": {
+          "Active": "Actief",
+          "Inactive": "Inactief",
+          "Disabled": "Uitgeschakeld",
+          "Enabled": "Ingeschakeld",
+          "Triggered": "Afgegaan",
+          "Armed": "Ingeschakeld",
+          "Disarmed": "Uitgeschakeld",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "powertrain_status": {
-        "name": "Status aandrijflijn"
+        "name": "Status aandrijflijn",
+        "state": {
+          "NotRunning": "Niet actief",
+          "Running": "Actief",
+          "Stopped": "Gestopt",
+          "Starting": "Starten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "wipers": {
         "name": "Ruitenwissers"
@@ -117,7 +165,19 @@
         "name": "Afstand tot onderhoud"
       },
       "preconditioning_status": {
-        "name": "Status voorconditionering"
+        "name": "Status voorconditionering",
+        "state": {
+          "Active": "Actief",
+          "Inactive": "Inactief",
+          "Disabled": "Uitgeschakeld",
+          "Enabled": "Ingeschakeld",
+          "InProgress": "Bezig",
+          "Stopped": "Gestopt",
+          "Finished": "Voltooid",
+          "Scheduled": "Gepland",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "high_voltage_battery_capacity": {
         "name": "Capaciteit hoogspanningsaccu"
@@ -138,13 +198,48 @@
         "name": "Laadkabel"
       },
       "charging_status": {
-        "name": "Laadstatus"
+        "name": "Laadstatus",
+        "state": {
+          "Finished": "Voltooid",
+          "Disconnected": "Niet aangesloten",
+          "Connected": "Aangesloten",
+          "InProgress": "Bezig met laden",
+          "Charging": "Bezig met laden",
+          "Stopped": "Gestopt",
+          "Paused": "Gepauzeerd",
+          "Pending": "In afwachting",
+          "Waiting": "Wachten",
+          "Delayed": "Uitgesteld",
+          "Deferred": "Uitgesteld",
+          "Scheduled": "Gepland",
+          "Failure": "Mislukt",
+          "Error": "Fout",
+          "NotCharging": "Laadt niet",
+          "Completed": "Voltooid",
+          "Interrupted": "Onderbroken",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "charging_speed": {
         "name": "Laadsnelheid"
       },
       "charging_mode": {
-        "name": "Laadmodus"
+        "name": "Laadmodus",
+        "state": {
+          "No": "Geen",
+          "None": "Geen",
+          "Immediate": "Direct",
+          "Delayed": "Uitgesteld",
+          "Deferred": "Uitgesteld",
+          "Scheduled": "Gepland",
+          "Slow": "Langzaam",
+          "Fast": "Snel",
+          "Quick": "Snel",
+          "Normal": "Normaal",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "charging_delayed_time": {
         "name": "Tijdstip uitgesteld laden"
@@ -153,13 +248,37 @@
         "name": "Resterende laadtijd"
       },
       "charge_limit": {
-        "name": "Laadlimiet"
+        "name": "Laadlimiet",
+        "state": {
+          "High": "Hoog",
+          "Medium": "Gemiddeld",
+          "Low": "Laag",
+          "HIGH": "Hoog",
+          "MEDIUM": "Gemiddeld",
+          "LOW": "Laag",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "charging_settings_speed": {
         "name": "Ingestelde laadsnelheid"
       },
       "charging_settings_mode": {
-        "name": "Ingestelde laadmodus"
+        "name": "Ingestelde laadmodus",
+        "state": {
+          "No": "Geen",
+          "None": "Geen",
+          "Immediate": "Direct",
+          "Delayed": "Uitgesteld",
+          "Deferred": "Uitgesteld",
+          "Scheduled": "Gepland",
+          "Slow": "Langzaam",
+          "Fast": "Snel",
+          "Quick": "Snel",
+          "Normal": "Normaal",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "charging_schedule_start": {
         "name": "Start laadschema"
@@ -183,127 +302,599 @@
         "name": "Actieradius brandstof"
       },
       "door_lock_status": {
-        "name": "Portiervergrendeling"
+        "name": "Portiervergrendeling",
+        "state": {
+          "Locked": "Vergrendeld",
+          "Unlocked": "Ontgrendeld",
+          "Deadlocked": "Dubbel vergrendeld",
+          "SuperLocked": "Dubbel vergrendeld",
+          "RearDoorsLocked": "Achterportieren vergrendeld",
+          "RearDoorsUnlocked": "Achterportieren ontgrendeld",
+          "RearDoorsLocked, Locked": "Achterportieren en auto vergrendeld",
+          "Locked, RearDoorsLocked": "Auto en achterportieren vergrendeld",
+          "RearDoorsLocked, Unlocked": "Achterportieren vergrendeld, auto ontgrendeld",
+          "Unlocked, RearDoorsLocked": "Auto ontgrendeld, achterportieren vergrendeld",
+          "RearDoorsUnlocked, Unlocked": "Achterportieren en auto ontgrendeld",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_lock_status": {
-        "name": "Raamvergrendeling"
+        "name": "Raamvergrendeling",
+        "state": {
+          "Locked": "Vergrendeld",
+          "Unlocked": "Ontgrendeld",
+          "Deadlocked": "Dubbel vergrendeld",
+          "SuperLocked": "Dubbel vergrendeld",
+          "RearDoorsLocked": "Achterportieren vergrendeld",
+          "RearDoorsUnlocked": "Achterportieren ontgrendeld",
+          "RearDoorsLocked, Locked": "Achterportieren en auto vergrendeld",
+          "Locked, RearDoorsLocked": "Auto en achterportieren vergrendeld",
+          "RearDoorsLocked, Unlocked": "Achterportieren vergrendeld, auto ontgrendeld",
+          "Unlocked, RearDoorsLocked": "Auto ontgrendeld, achterportieren vergrendeld",
+          "RearDoorsUnlocked, Unlocked": "Achterportieren en auto ontgrendeld",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_driver_status": {
-        "name": "Portier bestuurder status"
+        "name": "Portier bestuurder status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_driver_status": {
-        "name": "Raam bestuurder status"
+        "name": "Raam bestuurder status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_driver_status": {
-        "name": "Band bestuurder status"
+        "name": "Band bestuurder status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_passenger_status": {
-        "name": "Portier passagier status"
+        "name": "Portier passagier status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_passenger_status": {
-        "name": "Raam passagier status"
+        "name": "Raam passagier status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_passenger_status": {
-        "name": "Band passagier status"
+        "name": "Band passagier status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_rear_left_status": {
-        "name": "Portier linksachter status"
+        "name": "Portier linksachter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_rear_left_status": {
-        "name": "Raam linksachter status"
+        "name": "Raam linksachter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_rear_left_status": {
-        "name": "Band linksachter status"
+        "name": "Band linksachter status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_rear_right_status": {
-        "name": "Portier rechtsachter status"
+        "name": "Portier rechtsachter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_rear_right_status": {
-        "name": "Raam rechtsachter status"
+        "name": "Raam rechtsachter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_rear_right_status": {
-        "name": "Band rechtsachter status"
+        "name": "Band rechtsachter status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_front_left_status": {
-        "name": "Portier linksvoor status"
+        "name": "Portier linksvoor status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_front_left_status": {
-        "name": "Raam linksvoor status"
+        "name": "Raam linksvoor status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_front_left_status": {
-        "name": "Band linksvoor status"
+        "name": "Band linksvoor status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_front_right_status": {
-        "name": "Portier rechtsvoor status"
+        "name": "Portier rechtsvoor status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_front_right_status": {
-        "name": "Raam rechtsvoor status"
+        "name": "Raam rechtsvoor status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_front_right_status": {
-        "name": "Band rechtsvoor status"
+        "name": "Band rechtsvoor status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_hood_door_status": {
-        "name": "Portier motorkap status"
+        "name": "Portier motorkap status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_hood_door_status": {
-        "name": "Raam motorkap status"
+        "name": "Raam motorkap status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_hood_door_status": {
-        "name": "Band motorkap status"
+        "name": "Band motorkap status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_trunk_status": {
-        "name": "Portier kofferbak status"
+        "name": "Portier kofferbak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_trunk_status": {
-        "name": "Raam kofferbak status"
+        "name": "Raam kofferbak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_trunk_status": {
-        "name": "Band kofferbak status"
+        "name": "Band kofferbak status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_trunk_door_status": {
-        "name": "Portier kofferbak status"
+        "name": "Portier kofferbak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_trunk_door_status": {
-        "name": "Raam kofferbak status"
+        "name": "Raam kofferbak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_trunk_door_status": {
-        "name": "Band kofferbak status"
+        "name": "Band kofferbak status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_rear_status": {
-        "name": "Portier achter status"
+        "name": "Portier achter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_rear_status": {
-        "name": "Raam achter status"
+        "name": "Raam achter status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_rear_status": {
-        "name": "Band achter status"
+        "name": "Band achter status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_roof_status": {
-        "name": "Portier dak status"
+        "name": "Portier dak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_roof_status": {
-        "name": "Raam dak status"
+        "name": "Raam dak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_roof_status": {
-        "name": "Band dak status"
+        "name": "Band dak status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_sunroof_status": {
-        "name": "Portier schuifdak status"
+        "name": "Portier schuifdak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_sunroof_status": {
-        "name": "Raam schuifdak status"
+        "name": "Raam schuifdak status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_sunroof_status": {
-        "name": "Band schuifdak status"
+        "name": "Band schuifdak status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "door_liftgate_status": {
-        "name": "Portier achterklep status"
+        "name": "Portier achterklep status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "window_liftgate_status": {
-        "name": "Raam achterklep status"
+        "name": "Raam achterklep status",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "tire_liftgate_status": {
-        "name": "Band achterklep status"
+        "name": "Band achterklep status",
+        "state": {
+          "Normal": "Normaal",
+          "Low": "Laag",
+          "High": "Hoog",
+          "UnderInflated": "Te lage bandenspanning",
+          "UnderInflation": "Te lage bandenspanning",
+          "Flat": "Lek",
+          "Puncture": "Lek",
+          "Warning": "Waarschuwing",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "preconditioning_program_0_start": {
         "name": "Start voorconditioneringsprogramma 0"
@@ -372,28 +963,96 @@
         "name": "Voorconditioneringsprogramma 10 ingeschakeld"
       },
       "motorization": {
-        "name": "Aandrijving"
+        "name": "Aandrijving",
+        "state": {
+          "Electric": "Elektrisch",
+          "Hybrid": "Hybride",
+          "Thermic": "Verbrandingsmotor",
+          "Fuel": "Brandstof",
+          "PHEV": "Plug-inhybride",
+          "BEV": "Volledig elektrisch",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "platform": {
         "name": "Voertuigplatform"
       },
       "charging_connector": {
-        "name": "Laadaansluiting"
+        "name": "Laadaansluiting",
+        "state": {
+          "TYPE_2_MENNEKES": "Type 2 (Mennekes)",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "association_method": {
-        "name": "Koppelingsmethode"
+        "name": "Koppelingsmethode",
+        "state": {
+          "car_keys": "Autosleutels",
+          "qr_code_v2": "QR-code v2",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "association_status": {
-        "name": "Koppelingsstatus"
+        "name": "Koppelingsstatus",
+        "state": {
+          "Validated": "Gevalideerd",
+          "Initiated": "Gestart",
+          "Pending": "In afwachting",
+          "Rejected": "Afgewezen",
+          "Expired": "Verlopen",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "association_level": {
-        "name": "Koppelingsniveau"
+        "name": "Koppelingsniveau",
+        "state": {
+          "High": "Hoog",
+          "Medium": "Gemiddeld",
+          "Low": "Laag",
+          "HIGH": "Hoog",
+          "MEDIUM": "Gemiddeld",
+          "LOW": "Laag",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       },
       "supported_services": {
         "name": "Ondersteunde diensten"
       },
       "supported_features": {
         "name": "Ondersteunde functies"
+      },
+      "door_rear_window_status": {
+        "name": "Status achterruit (portieren)",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
+      },
+      "window_rear_window_status": {
+        "name": "Status achterruit",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       }
     },
     "binary_sensor": {

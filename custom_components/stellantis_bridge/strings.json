@@ -69,7 +69,16 @@
         "name": "Telemetry created"
       },
       "privacy_mode": {
-        "name": "Privacy mode"
+        "name": "Privacy mode",
+        "state": {
+          "None": "None",
+          "Full": "Full",
+          "Private": "Private",
+          "Public": "Public",
+          "Geolocation": "Geolocation",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "daylight": {
         "name": "Daylight"
@@ -78,10 +87,30 @@
         "name": "Outside temperature"
       },
       "ignition": {
-        "name": "Ignition"
+        "name": "Ignition",
+        "state": {
+          "Stop": "Stop",
+          "Start": "Start",
+          "On": "On",
+          "Off": "Off",
+          "Running": "Running",
+          "Contact": "Contact",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "service_type": {
-        "name": "Service type"
+        "name": "Service type",
+        "state": {
+          "Electric": "Electric",
+          "Hybrid": "Hybrid",
+          "Thermic": "Thermic",
+          "Fuel": "Fuel",
+          "PHEV": "PHEV",
+          "BEV": "BEV",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "odometer": {
         "name": "Odometer"
@@ -96,10 +125,29 @@
         "name": "Acceleration"
       },
       "alarm_status": {
-        "name": "Alarm status"
+        "name": "Alarm status",
+        "state": {
+          "Active": "Active",
+          "Inactive": "Inactive",
+          "Disabled": "Disabled",
+          "Enabled": "Enabled",
+          "Triggered": "Triggered",
+          "Armed": "Armed",
+          "Disarmed": "Disarmed",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "powertrain_status": {
-        "name": "Powertrain status"
+        "name": "Powertrain status",
+        "state": {
+          "NotRunning": "Not running",
+          "Running": "Running",
+          "Stopped": "Stopped",
+          "Starting": "Starting",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "wipers": {
         "name": "Wipers"
@@ -117,7 +165,19 @@
         "name": "Distance to service"
       },
       "preconditioning_status": {
-        "name": "Preconditioning status"
+        "name": "Preconditioning status",
+        "state": {
+          "Active": "Active",
+          "Inactive": "Inactive",
+          "Disabled": "Disabled",
+          "Enabled": "Enabled",
+          "InProgress": "In progress",
+          "Stopped": "Stopped",
+          "Finished": "Finished",
+          "Scheduled": "Scheduled",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "high_voltage_battery_capacity": {
         "name": "High-voltage battery capacity"
@@ -138,13 +198,48 @@
         "name": "Charging cable"
       },
       "charging_status": {
-        "name": "Charging status"
+        "name": "Charging status",
+        "state": {
+          "Finished": "Finished",
+          "Disconnected": "Disconnected",
+          "Connected": "Connected",
+          "InProgress": "In progress",
+          "Charging": "Charging",
+          "Stopped": "Stopped",
+          "Paused": "Paused",
+          "Pending": "Pending",
+          "Waiting": "Waiting",
+          "Delayed": "Delayed",
+          "Deferred": "Deferred",
+          "Scheduled": "Scheduled",
+          "Failure": "Failure",
+          "Error": "Error",
+          "NotCharging": "Not Charging",
+          "Completed": "Completed",
+          "Interrupted": "Interrupted",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "charging_speed": {
         "name": "Charging speed"
       },
       "charging_mode": {
-        "name": "Charging mode"
+        "name": "Charging mode",
+        "state": {
+          "No": "No",
+          "None": "None",
+          "Immediate": "Immediate",
+          "Delayed": "Delayed",
+          "Deferred": "Deferred",
+          "Scheduled": "Scheduled",
+          "Slow": "Slow",
+          "Fast": "Fast",
+          "Quick": "Quick",
+          "Normal": "Normal",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "charging_delayed_time": {
         "name": "Delayed charging time"
@@ -153,13 +248,37 @@
         "name": "Remaining charging time"
       },
       "charge_limit": {
-        "name": "Charge limit"
+        "name": "Charge limit",
+        "state": {
+          "High": "High",
+          "Medium": "Medium",
+          "Low": "Low",
+          "HIGH": "HIGH",
+          "MEDIUM": "MEDIUM",
+          "LOW": "LOW",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "charging_settings_speed": {
         "name": "Configured charging speed"
       },
       "charging_settings_mode": {
-        "name": "Configured charging mode"
+        "name": "Configured charging mode",
+        "state": {
+          "No": "No",
+          "None": "None",
+          "Immediate": "Immediate",
+          "Delayed": "Delayed",
+          "Deferred": "Deferred",
+          "Scheduled": "Scheduled",
+          "Slow": "Slow",
+          "Fast": "Fast",
+          "Quick": "Quick",
+          "Normal": "Normal",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "charging_schedule_start": {
         "name": "Charging schedule start"
@@ -183,127 +302,599 @@
         "name": "Fuel range"
       },
       "door_lock_status": {
-        "name": "Door lock status"
+        "name": "Door lock status",
+        "state": {
+          "Locked": "Locked",
+          "Unlocked": "Unlocked",
+          "Deadlocked": "Deadlocked",
+          "SuperLocked": "Super Locked",
+          "RearDoorsLocked": "Rear Doors Locked",
+          "RearDoorsUnlocked": "Rear Doors Unlocked",
+          "RearDoorsLocked, Locked": "Rear Doors Locked, Locked",
+          "Locked, RearDoorsLocked": "Locked, Rear Doors Locked",
+          "RearDoorsLocked, Unlocked": "Rear Doors Locked, Unlocked",
+          "Unlocked, RearDoorsLocked": "Unlocked, Rear Doors Locked",
+          "RearDoorsUnlocked, Unlocked": "Rear Doors Unlocked, Unlocked",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_lock_status": {
-        "name": "Window lock status"
+        "name": "Window lock status",
+        "state": {
+          "Locked": "Locked",
+          "Unlocked": "Unlocked",
+          "Deadlocked": "Deadlocked",
+          "SuperLocked": "Super Locked",
+          "RearDoorsLocked": "Rear Doors Locked",
+          "RearDoorsUnlocked": "Rear Doors Unlocked",
+          "RearDoorsLocked, Locked": "Rear Doors Locked, Locked",
+          "Locked, RearDoorsLocked": "Locked, Rear Doors Locked",
+          "RearDoorsLocked, Unlocked": "Rear Doors Locked, Unlocked",
+          "Unlocked, RearDoorsLocked": "Unlocked, Rear Doors Locked",
+          "RearDoorsUnlocked, Unlocked": "Rear Doors Unlocked, Unlocked",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_driver_status": {
-        "name": "Driver door status"
+        "name": "Driver door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_driver_status": {
-        "name": "Driver window status"
+        "name": "Driver window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_driver_status": {
-        "name": "Driver tire status"
+        "name": "Driver tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_passenger_status": {
-        "name": "Passenger door status"
+        "name": "Passenger door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_passenger_status": {
-        "name": "Passenger window status"
+        "name": "Passenger window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_passenger_status": {
-        "name": "Passenger tire status"
+        "name": "Passenger tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_rear_left_status": {
-        "name": "Rear left door status"
+        "name": "Rear left door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_rear_left_status": {
-        "name": "Rear left window status"
+        "name": "Rear left window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_rear_left_status": {
-        "name": "Rear left tire status"
+        "name": "Rear left tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_rear_right_status": {
-        "name": "Rear right door status"
+        "name": "Rear right door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_rear_right_status": {
-        "name": "Rear right window status"
+        "name": "Rear right window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_rear_right_status": {
-        "name": "Rear right tire status"
+        "name": "Rear right tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_front_left_status": {
-        "name": "Front left door status"
+        "name": "Front left door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_front_left_status": {
-        "name": "Front left window status"
+        "name": "Front left window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_front_left_status": {
-        "name": "Front left tire status"
+        "name": "Front left tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_front_right_status": {
-        "name": "Front right door status"
+        "name": "Front right door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_front_right_status": {
-        "name": "Front right window status"
+        "name": "Front right window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_front_right_status": {
-        "name": "Front right tire status"
+        "name": "Front right tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_hood_door_status": {
-        "name": "Hood door status"
+        "name": "Hood door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_hood_door_status": {
-        "name": "Hood window status"
+        "name": "Hood window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_hood_door_status": {
-        "name": "Hood tire status"
+        "name": "Hood tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_trunk_status": {
-        "name": "Trunk door status"
+        "name": "Trunk door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_trunk_status": {
-        "name": "Trunk window status"
+        "name": "Trunk window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_trunk_status": {
-        "name": "Trunk tire status"
+        "name": "Trunk tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_trunk_door_status": {
-        "name": "Trunk door status"
+        "name": "Trunk door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_trunk_door_status": {
-        "name": "Trunk window status"
+        "name": "Trunk window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_trunk_door_status": {
-        "name": "Trunk tire status"
+        "name": "Trunk tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_rear_status": {
-        "name": "Rear door status"
+        "name": "Rear door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_rear_status": {
-        "name": "Rear window status"
+        "name": "Rear window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_rear_status": {
-        "name": "Rear tire status"
+        "name": "Rear tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_roof_status": {
-        "name": "Roof door status"
+        "name": "Roof door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_roof_status": {
-        "name": "Roof window status"
+        "name": "Roof window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_roof_status": {
-        "name": "Roof tire status"
+        "name": "Roof tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_sunroof_status": {
-        "name": "Sunroof door status"
+        "name": "Sunroof door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_sunroof_status": {
-        "name": "Sunroof window status"
+        "name": "Sunroof window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_sunroof_status": {
-        "name": "Sunroof tire status"
+        "name": "Sunroof tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "door_liftgate_status": {
-        "name": "Liftgate door status"
+        "name": "Liftgate door status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "window_liftgate_status": {
-        "name": "Liftgate window status"
+        "name": "Liftgate window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "tire_liftgate_status": {
-        "name": "Liftgate tire status"
+        "name": "Liftgate tire status",
+        "state": {
+          "Normal": "Normal",
+          "Low": "Low",
+          "High": "High",
+          "UnderInflated": "Under Inflated",
+          "UnderInflation": "Under Inflation",
+          "Flat": "Flat",
+          "Puncture": "Puncture",
+          "Warning": "Warning",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "preconditioning_program_0_start": {
         "name": "Preconditioning program 0 start"
@@ -372,28 +963,96 @@
         "name": "Preconditioning program 10 enabled"
       },
       "motorization": {
-        "name": "Motorization"
+        "name": "Motorization",
+        "state": {
+          "Electric": "Electric",
+          "Hybrid": "Hybrid",
+          "Thermic": "Thermic",
+          "Fuel": "Fuel",
+          "PHEV": "PHEV",
+          "BEV": "BEV",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "platform": {
         "name": "Vehicle platform"
       },
       "charging_connector": {
-        "name": "Charging connector"
+        "name": "Charging connector",
+        "state": {
+          "TYPE_2_MENNEKES": "Type 2 (Mennekes)",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "association_method": {
-        "name": "Association method"
+        "name": "Association method",
+        "state": {
+          "car_keys": "Car keys",
+          "qr_code_v2": "QR code v2",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "association_status": {
-        "name": "Association status"
+        "name": "Association status",
+        "state": {
+          "Validated": "Validated",
+          "Initiated": "Initiated",
+          "Pending": "Pending",
+          "Rejected": "Rejected",
+          "Expired": "Expired",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "association_level": {
-        "name": "Association level"
+        "name": "Association level",
+        "state": {
+          "High": "High",
+          "Medium": "Medium",
+          "Low": "Low",
+          "HIGH": "HIGH",
+          "MEDIUM": "MEDIUM",
+          "LOW": "LOW",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       },
       "supported_services": {
         "name": "Supported services"
       },
       "supported_features": {
         "name": "Supported features"
+      },
+      "door_rear_window_status": {
+        "name": "Rear window status (doors)",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
+      },
+      "window_rear_window_status": {
+        "name": "Rear window status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       }
     },
     "binary_sensor": {
