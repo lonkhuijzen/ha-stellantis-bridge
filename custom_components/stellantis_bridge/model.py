@@ -40,7 +40,7 @@ def stamp(*parts):
 
 
 def slug(s):
-    return re.sub("[^a-z0-9]+", "_", str(s).lower()).strip("_")
+    return re.sub("[^a-z0-9]+", "_", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(s)).lower()).strip("_")
 
 
 def normalize(backend, raw):
@@ -69,52 +69,52 @@ def normalize(backend, raw):
     def read(part, attr, key, name, unit=None, dc=None, parent=None):
         add(key, name, part.get(attr), stamp(parent or {}, part), unit, dc)
 
-    read(root, "updatedAt", "updated", "Telemetrie bijgewerkt", dc="timestamp")
-    read(root, "createdAt", "created", "Telemetrie aangemaakt", dc="timestamp")
-    read(obj(root.get("privacy")), "state", "privacy", "Privacy")
+    read(root, "updatedAt", "telemetry_updated", "Telemetry updated", dc="timestamp")
+    read(root, "createdAt", "telemetry_created", "Telemetry created", dc="timestamp")
+    read(obj(root.get("privacy")), "state", "privacy_mode", "Privacy mode")
     env = obj(root.get("environment"))
-    read(obj(env.get("luminosity")), "day", "daylight", "Daglicht")
+    read(obj(env.get("luminosity")), "day", "daylight", "Daylight")
     read(
         obj(env.get("air")),
         "temp",
         "outside_temperature",
-        "Buitentemperatuur",
+        "Outside temperature",
         "°C",
         "temperature",
     )
-    read(obj(car.get("ignition")), "type", "ignition", "Contact")
-    read(obj(car.get("service")), "type", "service", "Servicetype")
+    read(obj(car.get("ignition")), "type", "ignition", "Ignition")
+    read(obj(car.get("service")), "type", "service_type", "Service type")
     read(
         obj(car.get("odometer")),
         "mileage",
         "odometer",
-        "Kilometerstand",
+        "Odometer",
         "km",
         "distance",
     )
     motion = obj(car.get("kinetic"))
-    read(motion, "moving", "moving", "In beweging", dc="moving")
-    read(motion, "speed", "speed", "Snelheid", "km/h", "speed")
-    read(motion, "acceleration", "acceleration", "Versnelling")
-    read(obj(obj(car.get("alarm")).get("status")), "activation", "alarm", "Alarmstatus")
-    read(obj(car.get("powerTrain")), "gmpStatus", "powertrain", "Aandrijflijn")
-    read(obj(car.get("wipingBlades")), "active", "wipers", "Ruitenwissers")
+    read(motion, "moving", "moving", "Moving", dc="moving")
+    read(motion, "speed", "speed", "Speed", "km/h", "speed")
+    read(motion, "acceleration", "acceleration", "Acceleration")
+    read(obj(obj(car.get("alarm")).get("status")), "activation", "alarm_status", "Alarm status")
+    read(obj(car.get("powerTrain")), "gmpStatus", "powertrain_status", "Powertrain status")
+    read(obj(car.get("wipingBlades")), "active", "wipers", "Wipers")
     aux = obj(car.get("battery"))
-    read(aux, "voltage", "service_voltage", "Boordaccu voltage (bronwaarde)")
-    read(aux, "residual", "service_residual", "Boordaccu residual (bronwaarde)")
+    read(aux, "voltage", "service_battery_voltage", "12V battery voltage (raw)")
+    read(aux, "residual", "service_battery_residual", "12V battery residual (raw)")
     maintenance = obj(car.get("maintenance"))
     read(
         maintenance,
         "daysBeforeMaintenance",
-        "maintenance_days",
-        "Onderhoud over dagen",
+        "days_to_service",
+        "Days to service",
         "d",
     )
     read(
         maintenance,
         "mileageBeforeMaintenance",
-        "maintenance_km",
-        "Onderhoud over afstand",
+        "distance_to_service",
+        "Distance to service",
         "km",
         "distance",
     )
@@ -145,22 +145,22 @@ def normalize(backend, raw):
             attrs["altitude"] = coords[2]
         add(
             "location",
-            "Locatie",
+            "Location",
             (coords[1], coords[0]),
             attrs,
             platform="device_tracker",
         )
 
     for group, prefix, title in [
-        ("doorsState", "door", "Opening"),
-        ("windowsState", "window", "Raam"),
+        ("doorsState", "door", "Door"),
+        ("windowsState", "window", "Window"),
     ]:
         section = obj(car.get(group))
         locks = section.get("lockedState", section.get("lockedStates"))
         if isinstance(locks, list) and locks:
             add(
-                prefix + "_locks",
-                "Vergrendeling",
+                prefix + "_lock_status",
+                f"{title} lock status",
                 ", ".join(map(str, locks)),
                 {**stamp(section), "states": locks},
             )
@@ -168,8 +168,8 @@ def normalize(backend, raw):
             ident = item.get("identifier")
             if ident:
                 add(
-                    prefix + "_" + slug(ident),
-                    f"{title} {ident}",
+                    prefix + "_" + slug(ident) + "_status",
+                    f"{slug(ident).replace(chr(95), chr(32)).capitalize()} {title.lower()} status",
                     item.get("state"),
                     stamp(section, item),
                 )
@@ -177,15 +177,15 @@ def normalize(backend, raw):
     for tyre in rows(tyres.get("states")):
         if ident := tyre.get("id"):
             add(
-                "tyre_" + slug(ident),
-                f"Band {ident}",
+                "tire_" + slug(ident) + "_status",
+                f"{slug(ident).replace(chr(95), chr(32)).capitalize()} tire status",
                 tyre.get("status"),
                 stamp(tyres, tyre),
             )
 
     climate = obj(car.get("preconditioning") or car.get("preconditionning"))
     air = obj(climate.get("airConditioning"))
-    read(air, "status", "climate", "Voorconditionering", parent=climate)
+    read(air, "status", "preconditioning_status", "Preconditioning status", parent=climate)
     for program in rows(air.get("programs")):
         slot = program.get("slot")
         if slot is None:
@@ -198,14 +198,14 @@ def normalize(backend, raw):
             "recurrence": program.get("recurrence"),
         }
         add(
-            f"program_{slot}_start",
-            f"Klimaatprogramma {slot} start",
+            f"preconditioning_program_{slot}_start",
+            f"Preconditioning program {slot} start",
             program.get("start"),
             attrs,
         )
         add(
-            f"program_{slot}_enabled",
-            f"Klimaatprogramma {slot} actief",
+            f"preconditioning_program_{slot}_enabled",
+            f"Preconditioning program {slot} enabled",
             program.get("enabled"),
             attrs,
         )
@@ -215,15 +215,15 @@ def normalize(backend, raw):
     for kind in sorted(current.keys() | legacy.keys()):
         old = legacy.get(kind, {})
         energy = {**old, **current.get(kind, {})}
-        label = {"electric": "Elektrisch", "fuel": "Brandstof"}.get(kind, kind)
+        label = {"electric": "Electric", "fuel": "Fuel"}.get(kind, kind)
         meta = {
             **stamp(energy),
             "type": energy.get("type"),
             "subType": energy.get("subType"),
         }
         add(
-            slug(kind) + "_level",
-            label + " niveau",
+            "battery_state_of_charge" if kind == "electric" else slug(kind) + "_level",
+            "High-voltage battery charge" if kind == "electric" else label + " level",
             energy.get("level"),
             meta,
             "%",
@@ -231,7 +231,7 @@ def normalize(backend, raw):
         )
         add(
             slug(kind) + "_range",
-            label + " bereik",
+            label + " range",
             energy.get("autonomy"),
             meta,
             "km",
@@ -246,32 +246,32 @@ def normalize(backend, raw):
             (
                 "load",
                 "capacity",
-                "load_capacity",
-                "Tractieaccu load.capacity",
+                "battery_capacity",
+                "High-voltage battery capacity",
                 None,
                 None,
             ),
             (
                 "load",
                 "residual",
-                "load_residual",
-                "Tractieaccu load.residual",
+                "battery_residual_energy",
+                "High-voltage battery residual energy",
                 None,
                 None,
             ),
             (
                 "health",
                 "capacity",
-                "health_capacity",
-                "Accugezondheid capaciteit",
+                "battery_health_capacity",
+                "High-voltage battery health capacity",
                 None,
                 None,
             ),
             (
                 "health",
                 "resistance",
-                "health_resistance",
-                "Accugezondheid weerstand",
+                "battery_health_resistance",
+                "High-voltage battery health resistance",
                 None,
                 None,
             ),
@@ -279,7 +279,7 @@ def normalize(backend, raw):
                 "temperature",
                 "average",
                 "battery_temperature",
-                "Accutemperatuur",
+                "High-voltage battery temperature",
                 "°C",
                 "temperature",
             ),
@@ -288,13 +288,13 @@ def normalize(backend, raw):
             read(section, attr, key, name, unit, dc, energy)
         charging = {**obj(old.get("charging")), **obj(ext.get("charging"))}
         for attr, key, name in [
-            ("plugged", "plugged", "Laadkabel aangesloten"),
-            ("status", "charging_status", "Laadstatus"),
-            ("chargingSpeed", "charging_speed", "Laadsnelheid (chargingSpeed)"),
-            ("chargingRate", "charging_rate", "Laadtempo (chargingRate)"),
-            ("chargingMode", "charging_mode", "Laadmodus"),
-            ("nextDelayedTime", "delayed", "Uitgesteld laden"),
-            ("remainingTime", "remaining_time", "Resterende laadtijd"),
+            ("plugged", "charging_cable", "Charging cable"),
+            ("status", "charging_status", "Charging status"),
+            ("chargingSpeed", "charging_speed", "Charging speed"),
+            ("chargingRate", "charging_rate", "Charging rate"),
+            ("chargingMode", "charging_mode", "Charging mode"),
+            ("nextDelayedTime", "charging_delayed_time", "Delayed charging time"),
+            ("remainingTime", "charging_remaining_time", "Remaining charging time"),
         ]:
             read(
                 charging,
@@ -306,21 +306,21 @@ def normalize(backend, raw):
             )
         settings = obj(charging.get("settings"))
         for attr, key, name in [
-            ("chargeLimit", "charge_limit", "Laadlimiet"),
-            ("chargingSpeed", "setting_speed", "Ingestelde laadsnelheid"),
-            ("chargingMode", "setting_mode", "Ingestelde laadmodus"),
+            ("chargeLimit", "charge_limit", "Charge limit"),
+            ("chargingSpeed", "charging_settings_speed", "Configured charging speed"),
+            ("chargingMode", "charging_settings_mode", "Configured charging mode"),
         ]:
             read(settings, attr, key, name, parent=energy)
         schedule = charging.get("schedule")
         unitary = obj(obj(schedule).get("unitary"))
-        read(unitary, "start", "schedule_start", "Start laadplanning", parent=energy)
+        read(unitary, "start", "charging_schedule_start", "Charging schedule start", parent=energy)
         read(
-            unitary, "enabled", "schedule_enabled", "Laadplanning actief", parent=energy
+            unitary, "enabled", "charging_schedule_enabled", "Charging schedule enabled", parent=energy
         )
         if isinstance(schedule, list):
             add(
-                "schedule_count",
-                "Aantal laadprogramma’s",
+                "charging_schedule_count",
+                "Charging schedule count",
                 len(schedule),
                 {**stamp(energy), "schedule": schedule},
             )
