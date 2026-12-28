@@ -151,8 +151,8 @@ def test_psa():
     assert snap.raw["unknown"]["value"] == 3
     assert (
         f["high_voltage_battery_state_of_charge"].value == 78
-        and f["high_voltage_battery_capacity"].value == 36.672
-        and f["high_voltage_battery_residual_energy"].value == 24.736
+        and f["high_voltage_battery_capacity"].value == 49.250496
+        and f["high_voltage_battery_residual_energy"].value == 33.220448
     )
     for key in ("high_voltage_battery_capacity", "high_voltage_battery_residual_energy"):
         assert f[key].unit == "kWh" and f[key].device_class == "energy"
@@ -168,7 +168,7 @@ def test_psa():
     assert f["alarm_status"].value == "Active" and f["outside_temperature"].value == 9
     del raw["preconditioning"], raw["energies"]
     assert normalize("psa", raw).fields["preconditioning_program_1_enabled"].value
-    assert normalize("psa", raw).fields["high_voltage_battery_capacity"].value == 36.672
+    assert normalize("psa", raw).fields["high_voltage_battery_capacity"].value == 49.250496
 
 
 def test_missing_values():
@@ -182,3 +182,32 @@ def test_missing_values():
         },
     ).fields
     assert list(fields) == ["moving"]
+
+
+def test_opel_correction_toggle():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from custom_components.stellantis_bridge import VehicleCoordinator
+    from custom_components.stellantis_bridge.switch import BatteryCorrection
+
+    raw = {"energy": [{"type": "Electric", "level": 78, "battery": {
+        "load": {"capacity": 36672, "residual": 24736}}}]}
+    c = object.__new__(VehicleCoordinator)
+    c.config_entry = SimpleNamespace(options={})
+    c.car = SimpleNamespace(vin="test", vehicle_type="Electric")
+    c.backend = "psa"
+    c.metadata = {}
+    c.hass = Mock()
+    c.hass.config_entries.async_update_entry.side_effect = lambda entry, options: setattr(entry, "options", options)
+    c.async_update_listeners = Mock()
+    c.data = normalize("psa", raw)
+    switch = BatteryCorrection(c)
+    assert switch.is_on
+    for enabled in (False, True, True):
+        c.set_battery_correction(enabled)
+        assert switch.is_on is enabled
+        f = c.data.fields
+        assert f["high_voltage_battery_capacity"].value == (49.250496 if enabled else 36.672)
+        assert f["high_voltage_battery_residual_energy"].value == (33.220448 if enabled else 24.736)
+        assert f["high_voltage_battery_capacity"].attributes["raw_wh"] == 36672
+        assert f["high_voltage_battery_state_of_charge"].value == 78

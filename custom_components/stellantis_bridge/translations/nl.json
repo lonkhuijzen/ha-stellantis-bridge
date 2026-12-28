@@ -716,6 +716,11 @@
       "vehicle": {
         "name": "Voertuig"
       }
+    },
+    "switch": {
+      "high_voltage_battery_correction": {
+        "name": "Correctie hoogspanningsaccu (×1,343)"
+      }
     }
   }
 }

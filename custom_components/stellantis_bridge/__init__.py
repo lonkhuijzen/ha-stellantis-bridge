@@ -14,11 +14,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .backends import API_ERRORS, AUTH_ERRORS, BACKENDS, Car
-from .const import DOMAIN
+from .const import BATTERY_CORRECTION, DOMAIN
 from .metadata import opel_metadata
 from .model import Field, normalize
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):
@@ -47,6 +47,20 @@ class VehicleCoordinator(DataUpdateCoordinator):
         except (ValueError, KeyError, *AUTH_ERRORS):
             raise ConfigEntryAuthFailed("Invalid session") from None
 
+    @property
+    def battery_correction(self):
+        return self.backend == "psa" and self.config_entry.options.get(BATTERY_CORRECTION, True)
+
+    @callback
+    def set_battery_correction(self, enabled):
+        entry = self.config_entry
+        self.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, BATTERY_CORRECTION: enabled}
+        )
+        self.data = normalize(self.backend, self.data.raw, correction=self.battery_correction)
+        self.add_metadata(self.data)
+        self.async_update_listeners()
+
     def add_metadata(self, snapshot):
         fields = {**self.metadata}
         if self.car.vehicle_type:
@@ -66,7 +80,7 @@ class VehicleCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         try:
             raw = await self.api.telemetry(self.car)
-            snapshot = normalize(self.backend, raw)
+            snapshot = normalize(self.backend, raw, correction=self.battery_correction)
             vehicle_type = self.car.vehicle_type
             if self.backend == "ssdp" and self.metadata.get("motorization"):
                 vehicle_type = self.metadata["motorization"]

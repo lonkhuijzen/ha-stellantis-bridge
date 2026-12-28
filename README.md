@@ -1,9 +1,12 @@
-# Stellantis Bridge 0.2.9
+# Stellantis Bridge 0.2.10
 
 ## Accusensoren
 
 Capaciteit en restenergie worden vanaf 0.2.9 weergegeven in kWh. Het attribuut
-`raw_wh` bevat de bronwaarde in Wh. Beide merken gebruiken dezelfde conversie.
+`raw_wh` bevat de bronwaarde in Wh. Voor MyOpel staat de lokale correctie
+van capaciteit en restenergie standaard aan, ook bij bestaande installaties.
+De schakelaar `high_voltage_battery_correction` wisselt direct tussen factor
+1,343 en 1. De keuze blijft per voertuig bewaard. Jeep gebruikt altijd factor 1.
 
 Versie 0.2.8 migreert de technische ID’s naar `high_voltage_battery_*` en
 `12v_battery_*`. De oude `service_battery_voltage` wordt `12v_battery_level` (%)

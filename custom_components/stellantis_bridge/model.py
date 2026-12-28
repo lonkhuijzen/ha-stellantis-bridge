@@ -43,7 +43,7 @@ def slug(s):
     return re.sub("[^a-z0-9]+", "_", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", str(s)).lower()).strip("_")
 
 
-def normalize(backend, raw):
+def normalize(backend, raw, *, correction=True):
     root = obj(raw)
     car = obj(root.get("vehicle")) if backend == "ssdp" else root
     if not any(k not in {"_links", "createdAt", "updatedAt"} for k in car):
@@ -249,7 +249,9 @@ def normalize(backend, raw):
         ):
             wh = load.get(attr)
             if type(wh) in (int, float):
-                add(key, name, wh / 1000, {**stamp(energy, load), "raw_wh": wh}, "kWh", "energy")
+                factor = 1.343 if backend == "psa" and correction else 1
+                attrs = {**stamp(energy, load), "raw_wh": wh, "correction_factor": factor}
+                add(key, name, round(wh * factor / 1000, 6), attrs, "kWh", "energy")
         for part, attr, key, name, unit, dc in [
             (
                 "health",

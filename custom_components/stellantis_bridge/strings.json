@@ -716,6 +716,11 @@
       "vehicle": {
         "name": "Vehicle"
       }
+    },
+    "switch": {
+      "high_voltage_battery_correction": {
+        "name": "High-voltage battery correction (×1.343)"
+      }
     }
   }
 }
