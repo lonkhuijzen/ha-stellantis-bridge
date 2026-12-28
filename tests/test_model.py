@@ -78,18 +78,18 @@ def test_ssdp():
     snap = normalize("ssdp", raw)
     assert snap.raw is raw
     f = snap.fields
-    assert f["electric_level"].value == 67 and f["fuel_range"].value == 849
+    assert f["battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
-    assert f["health_capacity"].value == 97 and "load_capacity" not in f
-    assert f["battery_temperature"].value == 23 and f["load_residual"].value == 13160
-    assert f["service_residual"].value == 15.2 and f["service_voltage"].unit is None
-    assert f["window_rearwindow"].value == f["door_rearwindow"].value == "Closed"
-    assert f["door_locks"].attributes["states"] == ["RearDoorsLocked", "Locked"]
-    assert f["daylight"].value is False and f["privacy"].value == "None"
-    assert f["program_1_enabled"].attributes["days"] == ["Mon"]
-    assert f["schedule_enabled"].value is True and f["charge_limit"].value == "High"
-    assert f["location"].value == (52, 5) and f["tyre_frontleft"].value == "Normal"
-    assert f["updated"].value.microsecond == 1000
+    assert f["battery_health_capacity"].value == 97 and "battery_capacity" not in f
+    assert f["battery_temperature"].value == 23 and f["battery_residual_energy"].value == 13160
+    assert f["service_battery_residual"].value == 15.2 and f["service_battery_voltage"].unit is None
+    assert f["window_rear_window_status"].value == f["door_rear_window_status"].value == "Closed"
+    assert f["door_lock_status"].attributes["states"] == ["RearDoorsLocked", "Locked"]
+    assert f["daylight"].value is False and f["privacy_mode"].value == "None"
+    assert f["preconditioning_program_1_enabled"].attributes["days"] == ["Mon"]
+    assert f["charging_schedule_enabled"].value is True and f["charge_limit"].value == "High"
+    assert f["location"].value == (52, 5) and f["tire_front_left_status"].value == "Normal"
+    assert f["telemetry_updated"].value.microsecond == 1000
     assert "createdAt" not in f["location"].attributes
 
 
@@ -144,22 +144,22 @@ def test_psa():
     f = snap.fields
     assert snap.raw["unknown"]["value"] == 3
     assert (
-        f["electric_level"].value == 78
-        and f["load_capacity"].value == 36672
-        and f["load_residual"].value == 24736
+        f["battery_state_of_charge"].value == 78
+        and f["battery_capacity"].value == 36672
+        and f["battery_residual_energy"].value == 24736
     )
-    assert "health_capacity" not in f and "charging_speed" not in f
-    assert f["charging_rate"].value == 0 and f["schedule_count"].value == 0
+    assert "battery_health_capacity" not in f and "charging_speed" not in f
+    assert f["charging_rate"].value == 0 and f["charging_schedule_count"].value == 0
     assert (
         f["location"].attributes["altitude"] == 0
         and f["location"].attributes["heading"] == 126
     )
     assert f["speed"].attributes["createdAt"] == raw["kinetic"]["createdAt"]
-    assert f["program_1_start"].attributes["days"] == ["Mon"]
-    assert f["alarm"].value == "Active" and f["outside_temperature"].value == 9
+    assert f["preconditioning_program_1_start"].attributes["days"] == ["Mon"]
+    assert f["alarm_status"].value == "Active" and f["outside_temperature"].value == 9
     del raw["preconditioning"], raw["energies"]
-    assert normalize("psa", raw).fields["program_1_enabled"].value
-    assert normalize("psa", raw).fields["load_capacity"].value == 36672
+    assert normalize("psa", raw).fields["preconditioning_program_1_enabled"].value
+    assert normalize("psa", raw).fields["battery_capacity"].value == 36672
 
 
 def test_missing_values():

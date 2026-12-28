@@ -14,9 +14,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .backends import API_ERRORS, AUTH_ERRORS, BACKENDS, Car
 from .const import DOMAIN
-from .model import normalize
+from .metadata import opel_metadata
+from .model import Field, normalize
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):
@@ -30,6 +31,7 @@ class VehicleCoordinator(DataUpdateCoordinator):
         )
         self.car = Car(**entry.data["car"])
         self.backend = entry.data["backend"]
+        self.metadata = dict(entry.data.get("space" if self.backend == "ssdp" else "profile", {}))
 
         @callback
         def persist(state):
@@ -44,12 +46,30 @@ class VehicleCoordinator(DataUpdateCoordinator):
         except (ValueError, KeyError, *AUTH_ERRORS):
             raise ConfigEntryAuthFailed("Invalid session") from None
 
+    def add_metadata(self, snapshot):
+        fields = {**self.metadata}
+        if self.car.vehicle_type:
+            fields.setdefault("motorization", self.car.vehicle_type)
+        for key in ("motorization", "platform", "charging_connector", "association_method",
+                    "association_level", "association_status", "supported_services",
+                    "supported_features"):
+            value = fields.get(key)
+            if value is None:
+                continue
+            attributes = {}
+            if isinstance(value, list):
+                attributes["codes"] = value
+                value = len(value)
+            snapshot.fields[key] = Field(key, value, attributes)
+
     async def _async_update_data(self):
         try:
             raw = await self.api.telemetry(self.car)
             snapshot = normalize(self.backend, raw)
             vehicle_type = self.car.vehicle_type
-            if self.backend == "ssdp":
+            if self.backend == "ssdp" and self.metadata.get("motorization"):
+                vehicle_type = self.metadata["motorization"]
+            elif self.backend == "ssdp":
                 vehicle = raw.get("vehicle", {})
                 types = {str(e.get("type", "")).lower()
                          for key in ("energies", "energy")
@@ -58,15 +78,15 @@ class VehicleCoordinator(DataUpdateCoordinator):
                     vehicle_type = "Hybrid" if "fuel" in types else "Electric"
                 elif "fuel" in types:
                     vehicle_type = "Thermic"
-            elif vehicle_type is None:
-                cars = await self.api.vehicles()
-                vehicle_type = next((c.vehicle_type for c in cars if c.vin == self.car.vin), None)
+            elif self.metadata.get("motorization"):
+                vehicle_type = self.metadata["motorization"]
             if vehicle_type != self.car.vehicle_type:
                 self.car = replace(self.car, vehicle_type=vehicle_type)
                 entry = self.config_entry
                 self.hass.config_entries.async_update_entry(
                     entry, data={**entry.data, "car": asdict(self.car)}
                 )
+            self.add_metadata(snapshot)
             return snapshot
         except AUTH_ERRORS:
             raise ConfigEntryAuthFailed("Login required") from None
@@ -114,6 +134,19 @@ async def async_setup_entry(hass, entry):
         hass.config_entries.async_update_entry(entry, data=data)
     coordinator = VehicleCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
+    if coordinator.backend == "psa":
+        try:
+            profile = await opel_metadata(
+                async_get_clientsession(hass), coordinator.api.api, entry
+            )
+            coordinator.metadata = {**entry.data.get("profile", {}), **profile}
+            if coordinator.metadata != entry.data.get("profile", {}):
+                hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, "profile": coordinator.metadata}
+                )
+            coordinator.add_metadata(coordinator.data)
+        except Exception as err:
+            logging.getLogger(__name__).warning("Opel metadata unavailable (%s)", type(err).__name__)
     _remove_legacy_entities(hass, entry, coordinator.car.vin)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

@@ -55,7 +55,9 @@
       "wrong_account": "Dit account bevat het oorspronkelijke voertuig niet.",
       "already_configured": "Dit voertuig is al toegevoegd.",
       "reauth_successful": "Opnieuw aangemeld.",
-      "unique_id_mismatch": "Het voertuig komt niet overeen."
+      "unique_id_mismatch": "Het voertuig komt niet overeen.",
+      "reconfigure_successful": "Configuratie bijgewerkt.",
+      "space_unavailable": "Geen voertuiggegevens van Jeep SPACE ontvangen. De bestaande configuratie blijft behouden."
     }
   },
   "entity": {
@@ -371,6 +373,30 @@
       },
       "preconditioning_program_10_enabled": {
         "name": "Voorconditioneringsprogramma 10 ingeschakeld"
+      },
+      "motorization": {
+        "name": "Aandrijving"
+      },
+      "platform": {
+        "name": "Voertuigplatform"
+      },
+      "charging_connector": {
+        "name": "Laadaansluiting"
+      },
+      "association_method": {
+        "name": "Koppelingsmethode"
+      },
+      "association_status": {
+        "name": "Koppelingsstatus"
+      },
+      "association_level": {
+        "name": "Koppelingsniveau"
+      },
+      "supported_services": {
+        "name": "Ondersteunde diensten"
+      },
+      "supported_features": {
+        "name": "Ondersteunde functies"
       }
     },
     "binary_sensor": {
@@ -690,6 +716,11 @@
     "device_tracker": {
       "location": {
         "name": "Locatie"
+      }
+    },
+    "image": {
+      "vehicle": {
+        "name": "Voertuig"
       }
     }
   }

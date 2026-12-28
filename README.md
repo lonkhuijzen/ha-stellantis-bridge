@@ -1,4 +1,19 @@
-# Stellantis Bridge 0.1.2
+# Stellantis Bridge 0.2.4
+
+## Voertuiggegevens en afbeelding
+
+Bestaande Jeep-gebruikers kiezen bij de configuratie van Stellantis Bridge één keer
+**Opnieuw configureren** en melden zich aan met hetzelfde Jeep-account. De integratie
+gebruikt de inloggegevens ook voor Jeep SPACE en bewaart alleen de SSDP-sessie en
+de geselecteerde voertuiggegevens. SPACE wordt alleen tijdens het aanmelden bevraagd.
+MyOpel haalt bij het laden de afbeelding, servicerechten en laatste koppeling op
+met de bestaande PSA-sessie. De voertuigafbeelding wordt op aanvraag opgehaald.
+
+De diagnostische sensoren tonen de beschikbare aandrijving, koppeling, aansluiting
+en het platform. De aantallen functies (Jeep) en diensten (Opel) hebben een attribuut
+`codes`. Dit zijn verschillende soorten codes. Ontbrekende catalogusgegevens blokkeren
+de telemetrie niet. Bij een storing kunnen eerder opgehaalde gegevens zichtbaar blijven.
+
 
 Alleen-lezen Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en
 **MyOpel (PSA Nederland)**. Per configuratie kies je één voertuig. De VIN bepaalt
@@ -73,7 +88,7 @@ en de commitreferentie samen bij.
 Tests met Python 3.14 in een virtuele omgeving vanuit deze repository:
 
 ```sh
-python -m pip install py-stellantis-ssdp==0.3.5 homeassistant==2026.12.3 aiogithubapi==26.0.0 pytest pytest-asyncio
+python -m pip install py-stellantis-ssdp==0.3.5 py-uconnect==1.0.6 homeassistant==2026.12.3 aiogithubapi==26.0.0 pytest pytest-asyncio
 python -m pytest -q
 ```
 

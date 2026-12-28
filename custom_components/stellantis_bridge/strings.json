@@ -55,7 +55,9 @@
       "wrong_account": "Original vehicle missing from account.",
       "already_configured": "Vehicle already configured.",
       "reauth_successful": "Reauthentication successful.",
-      "unique_id_mismatch": "Vehicle mismatch."
+      "unique_id_mismatch": "Vehicle mismatch.",
+      "reconfigure_successful": "Configuration updated.",
+      "space_unavailable": "Jeep SPACE returned no vehicle data. Your existing configuration has been kept."
     }
   },
   "entity": {
@@ -371,6 +373,30 @@
       },
       "preconditioning_program_10_enabled": {
         "name": "Preconditioning program 10 enabled"
+      },
+      "motorization": {
+        "name": "Motorization"
+      },
+      "platform": {
+        "name": "Vehicle platform"
+      },
+      "charging_connector": {
+        "name": "Charging connector"
+      },
+      "association_method": {
+        "name": "Association method"
+      },
+      "association_status": {
+        "name": "Association status"
+      },
+      "association_level": {
+        "name": "Association level"
+      },
+      "supported_services": {
+        "name": "Supported services"
+      },
+      "supported_features": {
+        "name": "Supported features"
       }
     },
     "binary_sensor": {
@@ -690,6 +716,11 @@
     "device_tracker": {
       "location": {
         "name": "Location"
+      }
+    },
+    "image": {
+      "vehicle": {
+        "name": "Vehicle"
       }
     }
   }

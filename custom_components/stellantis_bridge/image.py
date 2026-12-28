@@ -1,0 +1,53 @@
+"""Vehicle rendering, fetched server-side so VIN-bearing URLs stay private."""
+
+from datetime import datetime, timezone
+
+import aiohttp
+from homeassistant.components.image import ImageEntity
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .const import DOMAIN
+from .metadata import MEDIA, OPEL, picture
+
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    coordinator = entry.runtime_data
+    url = picture(coordinator.metadata.get("visual"),
+                  MEDIA if coordinator.backend == "ssdp" else OPEL)
+    if url:
+        async_add_entities([VehicleImage(hass, coordinator.car, url)])
+
+
+class VehicleImage(ImageEntity):
+    _attr_has_entity_name = True
+    _attr_translation_key = "vehicle"
+    _attr_content_type = "image/png"
+    _attr_should_poll = False
+
+    def __init__(self, hass, car, url):
+        super().__init__(hass)
+        self._url = url
+        self._png = None
+        self._attr_unique_id = f"{car.vin}_vehicle_image"
+        self._attr_suggested_object_id = f"{car.label}_vehicle"
+        self._attr_device_info = {"identifiers": {(DOMAIN, car.vin)}}
+        self._attr_image_last_updated = datetime.now(timezone.utc)
+
+    async def async_image(self):
+        if self._png is None:
+            try:
+                async with async_get_clientsession(self.hass).get(
+                    self._url, allow_redirects=False, timeout=aiohttp.ClientTimeout(total=12)
+                ) as response:
+                    if response.status != 200:
+                        return None
+                    data = bytearray()
+                    async for chunk in response.content.iter_chunked(65536):
+                        data.extend(chunk)
+                        if len(data) > 5 * 1024 * 1024:
+                            return None
+                    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+                        self._png = bytes(data)
+            except (aiohttp.ClientError, TimeoutError):
+                return None
+        return self._png

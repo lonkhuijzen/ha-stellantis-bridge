@@ -15,6 +15,7 @@ from homeassistant.helpers.selector import (
 
 from .backends import API_ERRORS, AUTH_ERRORS, BACKENDS, Jeep, Opel
 from .const import DOMAIN, INTERVALS
+from .metadata import jeep_metadata
 
 SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
@@ -22,6 +23,13 @@ SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
     _reauth = None
+    _space = None
+
+    async def async_step_reconfigure(self, user_input=None):
+        self._reauth = self._get_reconfigure_entry()
+        self.data = {"backend": self._reauth.data["backend"]}
+        return await self._credentials()
+
 
     async def async_step_user(self, user_input=None):
         if user_input is None:
@@ -100,7 +108,7 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.data["state"] = await Jeep.login(
                     user_input["email"].strip(), user_input["password"]
                 )
-                return await self._discover()
+                return await self._discover(user_input)
             except AUTH_ERRORS:
                 errors["base"] = "invalid_auth"
             except API_ERRORS:
@@ -134,7 +142,7 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def _discover(self):
+    async def _discover(self, credentials=None):
         def save(state):
             self.data["state"] = state.to_dict()
 
@@ -144,10 +152,17 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.cars = {car.vin: car for car in await api.vehicles()}
         if not self.cars:
             return self.async_abort(reason="no_vehicles")
+        if credentials:
+            self._space = await jeep_metadata(
+                async_get_clientsession(self.hass), credentials["email"].strip(),
+                credentials["password"], self.cars,
+            )
         if self._reauth:
             vin = self._reauth.data["car"]["vin"]
             if vin not in self.cars:
                 return self.async_abort(reason="wrong_account")
+            if self.source == "reconfigure" and self._space is not None and not self._space.get(vin):
+                return self.async_abort(reason="space_unavailable")
             return await self._finish(vin, self._reauth.data["interval"])
         return await self.async_step_vehicle()
 
@@ -170,10 +185,16 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def _finish(self, vin, interval):
         car = self.cars[vin]
+        if self._space is not None:
+            previous = self._reauth.data.get("space", {}) if self._reauth else {}
+            self.data["space"] = {**previous, **self._space.get(vin, {})}
         self.data.update(car=asdict(car), interval=interval)
         await self.async_set_unique_id(vin)
         if self._reauth:
             self._abort_if_unique_id_mismatch()
-            return self.async_update_reload_and_abort(self._reauth, data=self.data)
+            return self.async_update_reload_and_abort(
+                self._reauth, data=self.data,
+                reason="reconfigure_successful" if self.source == "reconfigure" else "reauth_successful",
+            )
         self._abort_if_unique_id_configured()
         return self.async_create_entry(title=car.label, data=self.data)
