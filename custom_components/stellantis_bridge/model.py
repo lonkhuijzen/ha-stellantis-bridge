@@ -326,9 +326,10 @@ def normalize(backend, raw, *, correction=True):
             add("charging_remaining_time", "Remaining charging time",
                 round(seconds / 60, 3), stamp(energy, charging), "min", "duration")
         settings = obj(charging.get("settings"))
+        read(settings, "chargingSpeed", "charging_settings_speed",
+             "Configured charging speed", "km/h", "speed", energy)
         for attr, key, name in [
             ("chargeLimit", "charge_limit", "Charge limit"),
-            ("chargingSpeed", "charging_settings_speed", "Configured charging speed"),
             ("chargingMode", "charging_settings_mode", "Configured charging mode"),
         ]:
             read(settings, attr, key, name, parent=energy)

@@ -1,4 +1,11 @@
-# Stellantis Bridge 0.2.14
+# Stellantis Bridge 0.2.15
+
+## Diagnostiek
+
+De export bevat onder `entity_ids` alle geregistreerde entiteits-ID’s van deze
+configuratie, inclusief uitgeschakelde entiteiten. Elk veld onder `normalized`
+bevat ook de bijbehorende `entity_id`, of `null` als die ontbreekt.
+Controleer zelfgekozen namen op persoonsgegevens voordat je een export deelt.
 
 ## Accusensoren
 
