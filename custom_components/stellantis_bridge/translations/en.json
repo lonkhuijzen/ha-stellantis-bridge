@@ -18,9 +18,9 @@
       },
       "callback": {
         "title": "MyOpel Netherlands",
-        "description": "Paste a fresh, single-use OAuth code for MyOpel Netherlands, for example from the [Stellantis OAuth Helper](https://stelloauth.tollet.me/). Alternatively, [sign in directly with MyOpel]({url}) and paste the full redirect URL from that login.",
+        "description": "Paste the OAuth code from the [Stellantis OAuth Helper](https://stelloauth.tollet.me/) or [sign in directly]({url}).",
         "data": {
-          "oauth_code": "OAuth code or full redirect URL"
+          "oauth_code": "OAuth-code"
         }
       },
       "vehicle": {
@@ -28,6 +28,21 @@
         "data": {
           "vin": "Vehicle",
           "interval": "Refresh interval in seconds (60–86400)"
+        }
+      },
+      "oauth_mode": {
+        "title": "OAuth login",
+        "data": {
+          "manual": "Manual OAuth code"
+        }
+      },
+      "oauth_remote": {
+        "title": "MyOpel",
+        "description": "Your email and password are sent to the specified external OAuth service to obtain the OAuth code.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "code_url": "OAuth service URL"
         }
       }
     },
