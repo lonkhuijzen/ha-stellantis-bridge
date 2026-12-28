@@ -57,5 +57,640 @@
       "reauth_successful": "Reauthentication successful.",
       "unique_id_mismatch": "Vehicle mismatch."
     }
+  },
+  "entity": {
+    "sensor": {
+      "telemetry_updated": {
+        "name": "Telemetry updated"
+      },
+      "telemetry_created": {
+        "name": "Telemetry created"
+      },
+      "privacy_mode": {
+        "name": "Privacy mode"
+      },
+      "daylight": {
+        "name": "Daylight"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "ignition": {
+        "name": "Ignition"
+      },
+      "service_type": {
+        "name": "Service type"
+      },
+      "odometer": {
+        "name": "Odometer"
+      },
+      "moving": {
+        "name": "Moving"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "acceleration": {
+        "name": "Acceleration"
+      },
+      "alarm_status": {
+        "name": "Alarm status"
+      },
+      "powertrain_status": {
+        "name": "Powertrain status"
+      },
+      "wipers": {
+        "name": "Wipers"
+      },
+      "service_battery_voltage": {
+        "name": "12V battery voltage (raw)"
+      },
+      "service_battery_residual": {
+        "name": "12V battery residual (raw)"
+      },
+      "days_to_service": {
+        "name": "Days to service"
+      },
+      "distance_to_service": {
+        "name": "Distance to service"
+      },
+      "preconditioning_status": {
+        "name": "Preconditioning status"
+      },
+      "battery_capacity": {
+        "name": "High-voltage battery capacity"
+      },
+      "battery_residual_energy": {
+        "name": "High-voltage battery residual energy"
+      },
+      "battery_health_capacity": {
+        "name": "High-voltage battery health capacity"
+      },
+      "battery_health_resistance": {
+        "name": "High-voltage battery health resistance"
+      },
+      "battery_temperature": {
+        "name": "High-voltage battery temperature"
+      },
+      "charging_cable": {
+        "name": "Charging cable"
+      },
+      "charging_status": {
+        "name": "Charging status"
+      },
+      "charging_speed": {
+        "name": "Charging speed"
+      },
+      "charging_rate": {
+        "name": "Charging rate"
+      },
+      "charging_mode": {
+        "name": "Charging mode"
+      },
+      "charging_delayed_time": {
+        "name": "Delayed charging time"
+      },
+      "charging_remaining_time": {
+        "name": "Remaining charging time"
+      },
+      "charge_limit": {
+        "name": "Charge limit"
+      },
+      "charging_settings_speed": {
+        "name": "Configured charging speed"
+      },
+      "charging_settings_mode": {
+        "name": "Configured charging mode"
+      },
+      "charging_schedule_start": {
+        "name": "Charging schedule start"
+      },
+      "charging_schedule_enabled": {
+        "name": "Charging schedule enabled"
+      },
+      "charging_schedule_count": {
+        "name": "Charging schedule count"
+      },
+      "battery_state_of_charge": {
+        "name": "High-voltage battery charge"
+      },
+      "electric_range": {
+        "name": "Electric range"
+      },
+      "fuel_level": {
+        "name": "Fuel level"
+      },
+      "fuel_range": {
+        "name": "Fuel range"
+      },
+      "door_lock_status": {
+        "name": "Door lock status"
+      },
+      "window_lock_status": {
+        "name": "Window lock status"
+      },
+      "door_driver_status": {
+        "name": "Driver door status"
+      },
+      "window_driver_status": {
+        "name": "Driver window status"
+      },
+      "tire_driver_status": {
+        "name": "Driver tire status"
+      },
+      "door_passenger_status": {
+        "name": "Passenger door status"
+      },
+      "window_passenger_status": {
+        "name": "Passenger window status"
+      },
+      "tire_passenger_status": {
+        "name": "Passenger tire status"
+      },
+      "door_rear_left_status": {
+        "name": "Rear left door status"
+      },
+      "window_rear_left_status": {
+        "name": "Rear left window status"
+      },
+      "tire_rear_left_status": {
+        "name": "Rear left tire status"
+      },
+      "door_rear_right_status": {
+        "name": "Rear right door status"
+      },
+      "window_rear_right_status": {
+        "name": "Rear right window status"
+      },
+      "tire_rear_right_status": {
+        "name": "Rear right tire status"
+      },
+      "door_front_left_status": {
+        "name": "Front left door status"
+      },
+      "window_front_left_status": {
+        "name": "Front left window status"
+      },
+      "tire_front_left_status": {
+        "name": "Front left tire status"
+      },
+      "door_front_right_status": {
+        "name": "Front right door status"
+      },
+      "window_front_right_status": {
+        "name": "Front right window status"
+      },
+      "tire_front_right_status": {
+        "name": "Front right tire status"
+      },
+      "door_hood_door_status": {
+        "name": "Hood door status"
+      },
+      "window_hood_door_status": {
+        "name": "Hood window status"
+      },
+      "tire_hood_door_status": {
+        "name": "Hood tire status"
+      },
+      "door_trunk_status": {
+        "name": "Trunk door status"
+      },
+      "window_trunk_status": {
+        "name": "Trunk window status"
+      },
+      "tire_trunk_status": {
+        "name": "Trunk tire status"
+      },
+      "door_trunk_door_status": {
+        "name": "Trunk door status"
+      },
+      "window_trunk_door_status": {
+        "name": "Trunk window status"
+      },
+      "tire_trunk_door_status": {
+        "name": "Trunk tire status"
+      },
+      "door_rear_status": {
+        "name": "Rear door status"
+      },
+      "window_rear_status": {
+        "name": "Rear window status"
+      },
+      "tire_rear_status": {
+        "name": "Rear tire status"
+      },
+      "door_roof_status": {
+        "name": "Roof door status"
+      },
+      "window_roof_status": {
+        "name": "Roof window status"
+      },
+      "tire_roof_status": {
+        "name": "Roof tire status"
+      },
+      "door_sunroof_status": {
+        "name": "Sunroof door status"
+      },
+      "window_sunroof_status": {
+        "name": "Sunroof window status"
+      },
+      "tire_sunroof_status": {
+        "name": "Sunroof tire status"
+      },
+      "door_liftgate_status": {
+        "name": "Liftgate door status"
+      },
+      "window_liftgate_status": {
+        "name": "Liftgate window status"
+      },
+      "tire_liftgate_status": {
+        "name": "Liftgate tire status"
+      },
+      "preconditioning_program_0_start": {
+        "name": "Preconditioning program 0 start"
+      },
+      "preconditioning_program_0_enabled": {
+        "name": "Preconditioning program 0 enabled"
+      },
+      "preconditioning_program_1_start": {
+        "name": "Preconditioning program 1 start"
+      },
+      "preconditioning_program_1_enabled": {
+        "name": "Preconditioning program 1 enabled"
+      },
+      "preconditioning_program_2_start": {
+        "name": "Preconditioning program 2 start"
+      },
+      "preconditioning_program_2_enabled": {
+        "name": "Preconditioning program 2 enabled"
+      },
+      "preconditioning_program_3_start": {
+        "name": "Preconditioning program 3 start"
+      },
+      "preconditioning_program_3_enabled": {
+        "name": "Preconditioning program 3 enabled"
+      },
+      "preconditioning_program_4_start": {
+        "name": "Preconditioning program 4 start"
+      },
+      "preconditioning_program_4_enabled": {
+        "name": "Preconditioning program 4 enabled"
+      },
+      "preconditioning_program_5_start": {
+        "name": "Preconditioning program 5 start"
+      },
+      "preconditioning_program_5_enabled": {
+        "name": "Preconditioning program 5 enabled"
+      },
+      "preconditioning_program_6_start": {
+        "name": "Preconditioning program 6 start"
+      },
+      "preconditioning_program_6_enabled": {
+        "name": "Preconditioning program 6 enabled"
+      },
+      "preconditioning_program_7_start": {
+        "name": "Preconditioning program 7 start"
+      },
+      "preconditioning_program_7_enabled": {
+        "name": "Preconditioning program 7 enabled"
+      },
+      "preconditioning_program_8_start": {
+        "name": "Preconditioning program 8 start"
+      },
+      "preconditioning_program_8_enabled": {
+        "name": "Preconditioning program 8 enabled"
+      },
+      "preconditioning_program_9_start": {
+        "name": "Preconditioning program 9 start"
+      },
+      "preconditioning_program_9_enabled": {
+        "name": "Preconditioning program 9 enabled"
+      },
+      "preconditioning_program_10_start": {
+        "name": "Preconditioning program 10 start"
+      },
+      "preconditioning_program_10_enabled": {
+        "name": "Preconditioning program 10 enabled"
+      }
+    },
+    "binary_sensor": {
+      "telemetry_updated": {
+        "name": "Telemetry updated"
+      },
+      "telemetry_created": {
+        "name": "Telemetry created"
+      },
+      "privacy_mode": {
+        "name": "Privacy mode"
+      },
+      "daylight": {
+        "name": "Daylight"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "ignition": {
+        "name": "Ignition"
+      },
+      "service_type": {
+        "name": "Service type"
+      },
+      "odometer": {
+        "name": "Odometer"
+      },
+      "moving": {
+        "name": "Moving"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "acceleration": {
+        "name": "Acceleration"
+      },
+      "alarm_status": {
+        "name": "Alarm status"
+      },
+      "powertrain_status": {
+        "name": "Powertrain status"
+      },
+      "wipers": {
+        "name": "Wipers"
+      },
+      "service_battery_voltage": {
+        "name": "12V battery voltage (raw)"
+      },
+      "service_battery_residual": {
+        "name": "12V battery residual (raw)"
+      },
+      "days_to_service": {
+        "name": "Days to service"
+      },
+      "distance_to_service": {
+        "name": "Distance to service"
+      },
+      "preconditioning_status": {
+        "name": "Preconditioning status"
+      },
+      "battery_capacity": {
+        "name": "High-voltage battery capacity"
+      },
+      "battery_residual_energy": {
+        "name": "High-voltage battery residual energy"
+      },
+      "battery_health_capacity": {
+        "name": "High-voltage battery health capacity"
+      },
+      "battery_health_resistance": {
+        "name": "High-voltage battery health resistance"
+      },
+      "battery_temperature": {
+        "name": "High-voltage battery temperature"
+      },
+      "charging_cable": {
+        "name": "Charging cable"
+      },
+      "charging_status": {
+        "name": "Charging status"
+      },
+      "charging_speed": {
+        "name": "Charging speed"
+      },
+      "charging_rate": {
+        "name": "Charging rate"
+      },
+      "charging_mode": {
+        "name": "Charging mode"
+      },
+      "charging_delayed_time": {
+        "name": "Delayed charging time"
+      },
+      "charging_remaining_time": {
+        "name": "Remaining charging time"
+      },
+      "charge_limit": {
+        "name": "Charge limit"
+      },
+      "charging_settings_speed": {
+        "name": "Configured charging speed"
+      },
+      "charging_settings_mode": {
+        "name": "Configured charging mode"
+      },
+      "charging_schedule_start": {
+        "name": "Charging schedule start"
+      },
+      "charging_schedule_enabled": {
+        "name": "Charging schedule enabled"
+      },
+      "charging_schedule_count": {
+        "name": "Charging schedule count"
+      },
+      "battery_state_of_charge": {
+        "name": "High-voltage battery charge"
+      },
+      "electric_range": {
+        "name": "Electric range"
+      },
+      "fuel_level": {
+        "name": "Fuel level"
+      },
+      "fuel_range": {
+        "name": "Fuel range"
+      },
+      "door_lock_status": {
+        "name": "Door lock status"
+      },
+      "window_lock_status": {
+        "name": "Window lock status"
+      },
+      "door_driver_status": {
+        "name": "Driver door status"
+      },
+      "window_driver_status": {
+        "name": "Driver window status"
+      },
+      "tire_driver_status": {
+        "name": "Driver tire status"
+      },
+      "door_passenger_status": {
+        "name": "Passenger door status"
+      },
+      "window_passenger_status": {
+        "name": "Passenger window status"
+      },
+      "tire_passenger_status": {
+        "name": "Passenger tire status"
+      },
+      "door_rear_left_status": {
+        "name": "Rear left door status"
+      },
+      "window_rear_left_status": {
+        "name": "Rear left window status"
+      },
+      "tire_rear_left_status": {
+        "name": "Rear left tire status"
+      },
+      "door_rear_right_status": {
+        "name": "Rear right door status"
+      },
+      "window_rear_right_status": {
+        "name": "Rear right window status"
+      },
+      "tire_rear_right_status": {
+        "name": "Rear right tire status"
+      },
+      "door_front_left_status": {
+        "name": "Front left door status"
+      },
+      "window_front_left_status": {
+        "name": "Front left window status"
+      },
+      "tire_front_left_status": {
+        "name": "Front left tire status"
+      },
+      "door_front_right_status": {
+        "name": "Front right door status"
+      },
+      "window_front_right_status": {
+        "name": "Front right window status"
+      },
+      "tire_front_right_status": {
+        "name": "Front right tire status"
+      },
+      "door_hood_door_status": {
+        "name": "Hood door status"
+      },
+      "window_hood_door_status": {
+        "name": "Hood window status"
+      },
+      "tire_hood_door_status": {
+        "name": "Hood tire status"
+      },
+      "door_trunk_status": {
+        "name": "Trunk door status"
+      },
+      "window_trunk_status": {
+        "name": "Trunk window status"
+      },
+      "tire_trunk_status": {
+        "name": "Trunk tire status"
+      },
+      "door_trunk_door_status": {
+        "name": "Trunk door status"
+      },
+      "window_trunk_door_status": {
+        "name": "Trunk window status"
+      },
+      "tire_trunk_door_status": {
+        "name": "Trunk tire status"
+      },
+      "door_rear_status": {
+        "name": "Rear door status"
+      },
+      "window_rear_status": {
+        "name": "Rear window status"
+      },
+      "tire_rear_status": {
+        "name": "Rear tire status"
+      },
+      "door_roof_status": {
+        "name": "Roof door status"
+      },
+      "window_roof_status": {
+        "name": "Roof window status"
+      },
+      "tire_roof_status": {
+        "name": "Roof tire status"
+      },
+      "door_sunroof_status": {
+        "name": "Sunroof door status"
+      },
+      "window_sunroof_status": {
+        "name": "Sunroof window status"
+      },
+      "tire_sunroof_status": {
+        "name": "Sunroof tire status"
+      },
+      "door_liftgate_status": {
+        "name": "Liftgate door status"
+      },
+      "window_liftgate_status": {
+        "name": "Liftgate window status"
+      },
+      "tire_liftgate_status": {
+        "name": "Liftgate tire status"
+      },
+      "preconditioning_program_0_start": {
+        "name": "Preconditioning program 0 start"
+      },
+      "preconditioning_program_0_enabled": {
+        "name": "Preconditioning program 0 enabled"
+      },
+      "preconditioning_program_1_start": {
+        "name": "Preconditioning program 1 start"
+      },
+      "preconditioning_program_1_enabled": {
+        "name": "Preconditioning program 1 enabled"
+      },
+      "preconditioning_program_2_start": {
+        "name": "Preconditioning program 2 start"
+      },
+      "preconditioning_program_2_enabled": {
+        "name": "Preconditioning program 2 enabled"
+      },
+      "preconditioning_program_3_start": {
+        "name": "Preconditioning program 3 start"
+      },
+      "preconditioning_program_3_enabled": {
+        "name": "Preconditioning program 3 enabled"
+      },
+      "preconditioning_program_4_start": {
+        "name": "Preconditioning program 4 start"
+      },
+      "preconditioning_program_4_enabled": {
+        "name": "Preconditioning program 4 enabled"
+      },
+      "preconditioning_program_5_start": {
+        "name": "Preconditioning program 5 start"
+      },
+      "preconditioning_program_5_enabled": {
+        "name": "Preconditioning program 5 enabled"
+      },
+      "preconditioning_program_6_start": {
+        "name": "Preconditioning program 6 start"
+      },
+      "preconditioning_program_6_enabled": {
+        "name": "Preconditioning program 6 enabled"
+      },
+      "preconditioning_program_7_start": {
+        "name": "Preconditioning program 7 start"
+      },
+      "preconditioning_program_7_enabled": {
+        "name": "Preconditioning program 7 enabled"
+      },
+      "preconditioning_program_8_start": {
+        "name": "Preconditioning program 8 start"
+      },
+      "preconditioning_program_8_enabled": {
+        "name": "Preconditioning program 8 enabled"
+      },
+      "preconditioning_program_9_start": {
+        "name": "Preconditioning program 9 start"
+      },
+      "preconditioning_program_9_enabled": {
+        "name": "Preconditioning program 9 enabled"
+      },
+      "preconditioning_program_10_start": {
+        "name": "Preconditioning program 10 start"
+      },
+      "preconditioning_program_10_enabled": {
+        "name": "Preconditioning program 10 enabled"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Location"
+      }
+    }
   }
 }
