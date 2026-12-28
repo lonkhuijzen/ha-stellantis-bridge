@@ -3,6 +3,7 @@
 import logging
 import re
 from datetime import timedelta
+from dataclasses import asdict, replace
 
 from homeassistant.const import Platform
 from homeassistant.core import callback
@@ -46,7 +47,27 @@ class VehicleCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         try:
             raw = await self.api.telemetry(self.car)
-            return normalize(self.backend, raw)
+            snapshot = normalize(self.backend, raw)
+            vehicle_type = self.car.vehicle_type
+            if self.backend == "ssdp":
+                vehicle = raw.get("vehicle", {})
+                types = {str(e.get("type", "")).lower()
+                         for key in ("energies", "energy")
+                         for e in (vehicle.get(key) or []) if isinstance(e, dict)}
+                if "electric" in types:
+                    vehicle_type = "Hybrid" if "fuel" in types else "Electric"
+                elif "fuel" in types:
+                    vehicle_type = "Thermic"
+            elif vehicle_type is None:
+                cars = await self.api.vehicles()
+                vehicle_type = next((c.vehicle_type for c in cars if c.vin == self.car.vin), None)
+            if vehicle_type != self.car.vehicle_type:
+                self.car = replace(self.car, vehicle_type=vehicle_type)
+                entry = self.config_entry
+                self.hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, "car": asdict(self.car)}
+                )
+            return snapshot
         except AUTH_ERRORS:
             raise ConfigEntryAuthFailed("Login required") from None
         except (*API_ERRORS, ValueError, TypeError, KeyError):
