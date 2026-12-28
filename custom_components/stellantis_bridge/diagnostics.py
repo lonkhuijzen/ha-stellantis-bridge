@@ -24,6 +24,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
             "vehicle": {
                 "brand": coordinator.car.brand,
                 "family": coordinator.car.family,
+                "type": coordinator.car.vehicle_type,
             },
             "raw": snapshot.raw,
             "normalized": {
