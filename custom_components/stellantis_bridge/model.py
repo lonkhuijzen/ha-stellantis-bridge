@@ -242,23 +242,15 @@ def normalize(backend, raw):
         ext = obj(obj(energy.get("extension")).get("electric"))
         battery = obj(ext.get("battery"))
         backup = obj(old.get("battery"))
+        load = {**obj(backup.get("load")), **obj(battery.get("load"))}
+        for attr, key, name in (
+            ("capacity", "high_voltage_battery_capacity", "High-voltage battery capacity"),
+            ("residual", "high_voltage_battery_residual_energy", "High-voltage battery residual energy"),
+        ):
+            wh = load.get(attr)
+            if type(wh) in (int, float):
+                add(key, name, wh / 1000, {**stamp(energy, load), "raw_wh": wh}, "kWh", "energy")
         for part, attr, key, name, unit, dc in [
-            (
-                "load",
-                "capacity",
-                "high_voltage_battery_capacity",
-                "High-voltage battery capacity",
-                None,
-                None,
-            ),
-            (
-                "load",
-                "residual",
-                "high_voltage_battery_residual_energy",
-                "High-voltage battery residual energy",
-                None,
-                None,
-            ),
             (
                 "health",
                 "capacity",

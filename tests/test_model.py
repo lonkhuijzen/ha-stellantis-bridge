@@ -82,7 +82,9 @@ def test_ssdp():
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
     assert f["high_voltage_battery_health_capacity"].value == 97 and "high_voltage_battery_capacity" not in f
-    assert f["high_voltage_battery_temperature"].value == 23 and f["high_voltage_battery_residual_energy"].value == 13160
+    assert f["high_voltage_battery_temperature"].value == 23 and f["high_voltage_battery_residual_energy"].value == 13.16
+    assert f["high_voltage_battery_residual_energy"].attributes["raw_wh"] == 13160
+    assert f["high_voltage_battery_residual_energy"].unit == "kWh"
     assert f["12v_battery_voltage"].value == 15.2 and f["12v_battery_voltage"].unit == "V"
     assert f["12v_battery_level"].value == 99 and f["12v_battery_level"].unit == "%"
     assert f["high_voltage_battery_health_capacity"].unit == "%"
@@ -149,9 +151,11 @@ def test_psa():
     assert snap.raw["unknown"]["value"] == 3
     assert (
         f["high_voltage_battery_state_of_charge"].value == 78
-        and f["high_voltage_battery_capacity"].value == 36672
-        and f["high_voltage_battery_residual_energy"].value == 24736
+        and f["high_voltage_battery_capacity"].value == 36.672
+        and f["high_voltage_battery_residual_energy"].value == 24.736
     )
+    for key in ("high_voltage_battery_capacity", "high_voltage_battery_residual_energy"):
+        assert f[key].unit == "kWh" and f[key].device_class == "energy"
     assert "high_voltage_battery_health_capacity" not in f and "charging_rate" not in f
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 0 and f["charging_schedule_count"].value == 0
@@ -164,7 +168,7 @@ def test_psa():
     assert f["alarm_status"].value == "Active" and f["outside_temperature"].value == 9
     del raw["preconditioning"], raw["energies"]
     assert normalize("psa", raw).fields["preconditioning_program_1_enabled"].value
-    assert normalize("psa", raw).fields["high_voltage_battery_capacity"].value == 36672
+    assert normalize("psa", raw).fields["high_voltage_battery_capacity"].value == 36.672
 
 
 def test_missing_values():
