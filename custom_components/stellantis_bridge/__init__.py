@@ -1,11 +1,13 @@
 """Stellantis Bridge."""
 
 import logging
+import re
 from datetime import timedelta
 
 from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -51,6 +53,35 @@ class VehicleCoordinator(DataUpdateCoordinator):
             raise UpdateFailed("Telemetry unavailable") from None
 
 
+# Exact legacy identifiers replaced in 0.2.0. Never infer obsolescence
+# from missing telemetry: fields may appear only during charging.
+_LEGACY_KEYS = frozenset({
+    "updated", "created", "privacy", "service", "alarm", "powertrain",
+    "service_voltage", "service_residual", "maintenance_days",
+    "maintenance_km", "climate", "load_capacity", "load_residual",
+    "health_capacity", "health_resistance", "plugged", "delayed",
+    "remaining_time", "setting_speed", "setting_mode", "schedule_start",
+    "schedule_enabled", "schedule_count", "electric_level",
+    "door_locks", "window_locks",
+})
+
+
+def _remove_legacy_entities(hass, entry, vin):
+    registry = er.async_get(hass)
+    prefix = f"{vin}_"
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.platform != DOMAIN or not entity.unique_id.startswith(prefix):
+            continue
+        key = entity.unique_id[len(prefix):]
+        if (
+            key in _LEGACY_KEYS
+            or key.startswith("tyre_")
+            or re.fullmatch(r"program_\d+_(start|enabled)", key)
+            or (key.startswith(("door_", "window_")) and not key.endswith("_status"))
+        ):
+            registry.async_remove(entity.entity_id)
+
+
 async def async_setup_entry(hass, entry):
     # Entries from 0.1.0/0.1.1 stored these app fields alongside personal tokens.
     if entry.data["backend"] == "psa" and {"client_id", "client_secret"}.intersection(
@@ -62,6 +93,7 @@ async def async_setup_entry(hass, entry):
         hass.config_entries.async_update_entry(entry, data=data)
     coordinator = VehicleCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
+    _remove_legacy_entities(hass, entry, coordinator.car.vin)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
