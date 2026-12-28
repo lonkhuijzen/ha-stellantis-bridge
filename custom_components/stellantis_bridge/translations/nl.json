@@ -57,5 +57,640 @@
       "reauth_successful": "Opnieuw aangemeld.",
       "unique_id_mismatch": "Het voertuig komt niet overeen."
     }
+  },
+  "entity": {
+    "sensor": {
+      "telemetry_updated": {
+        "name": "Telemetrie bijgewerkt"
+      },
+      "telemetry_created": {
+        "name": "Telemetrie aangemaakt"
+      },
+      "privacy_mode": {
+        "name": "Privacymodus"
+      },
+      "daylight": {
+        "name": "Daglicht"
+      },
+      "outside_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "ignition": {
+        "name": "Contact"
+      },
+      "service_type": {
+        "name": "Servicetype"
+      },
+      "odometer": {
+        "name": "Kilometerstand"
+      },
+      "moving": {
+        "name": "In beweging"
+      },
+      "speed": {
+        "name": "Snelheid"
+      },
+      "acceleration": {
+        "name": "Acceleratie"
+      },
+      "alarm_status": {
+        "name": "Alarmstatus"
+      },
+      "powertrain_status": {
+        "name": "Status aandrijflijn"
+      },
+      "wipers": {
+        "name": "Ruitenwissers"
+      },
+      "service_battery_voltage": {
+        "name": "12V-accuspanning (bronwaarde)"
+      },
+      "service_battery_residual": {
+        "name": "Resterende 12V-accuwaarde (bronwaarde)"
+      },
+      "days_to_service": {
+        "name": "Dagen tot onderhoud"
+      },
+      "distance_to_service": {
+        "name": "Afstand tot onderhoud"
+      },
+      "preconditioning_status": {
+        "name": "Status voorconditionering"
+      },
+      "battery_capacity": {
+        "name": "Capaciteit hoogspanningsaccu"
+      },
+      "battery_residual_energy": {
+        "name": "Resterende energie hoogspanningsaccu"
+      },
+      "battery_health_capacity": {
+        "name": "Capaciteitsgezondheid hoogspanningsaccu"
+      },
+      "battery_health_resistance": {
+        "name": "Weerstandsgezondheid hoogspanningsaccu"
+      },
+      "battery_temperature": {
+        "name": "Temperatuur hoogspanningsaccu"
+      },
+      "charging_cable": {
+        "name": "Laadkabel"
+      },
+      "charging_status": {
+        "name": "Laadstatus"
+      },
+      "charging_speed": {
+        "name": "Laadsnelheid"
+      },
+      "charging_rate": {
+        "name": "Laadtempo"
+      },
+      "charging_mode": {
+        "name": "Laadmodus"
+      },
+      "charging_delayed_time": {
+        "name": "Tijdstip uitgesteld laden"
+      },
+      "charging_remaining_time": {
+        "name": "Resterende laadtijd"
+      },
+      "charge_limit": {
+        "name": "Laadlimiet"
+      },
+      "charging_settings_speed": {
+        "name": "Ingestelde laadsnelheid"
+      },
+      "charging_settings_mode": {
+        "name": "Ingestelde laadmodus"
+      },
+      "charging_schedule_start": {
+        "name": "Start laadschema"
+      },
+      "charging_schedule_enabled": {
+        "name": "Laadschema ingeschakeld"
+      },
+      "charging_schedule_count": {
+        "name": "Aantal laadprogramma's"
+      },
+      "battery_state_of_charge": {
+        "name": "Laadniveau hoogspanningsaccu"
+      },
+      "electric_range": {
+        "name": "Elektrische actieradius"
+      },
+      "fuel_level": {
+        "name": "Brandstofniveau"
+      },
+      "fuel_range": {
+        "name": "Actieradius brandstof"
+      },
+      "door_lock_status": {
+        "name": "Portiervergrendeling"
+      },
+      "window_lock_status": {
+        "name": "Raamvergrendeling"
+      },
+      "door_driver_status": {
+        "name": "Portier bestuurder status"
+      },
+      "window_driver_status": {
+        "name": "Raam bestuurder status"
+      },
+      "tire_driver_status": {
+        "name": "Band bestuurder status"
+      },
+      "door_passenger_status": {
+        "name": "Portier passagier status"
+      },
+      "window_passenger_status": {
+        "name": "Raam passagier status"
+      },
+      "tire_passenger_status": {
+        "name": "Band passagier status"
+      },
+      "door_rear_left_status": {
+        "name": "Portier linksachter status"
+      },
+      "window_rear_left_status": {
+        "name": "Raam linksachter status"
+      },
+      "tire_rear_left_status": {
+        "name": "Band linksachter status"
+      },
+      "door_rear_right_status": {
+        "name": "Portier rechtsachter status"
+      },
+      "window_rear_right_status": {
+        "name": "Raam rechtsachter status"
+      },
+      "tire_rear_right_status": {
+        "name": "Band rechtsachter status"
+      },
+      "door_front_left_status": {
+        "name": "Portier linksvoor status"
+      },
+      "window_front_left_status": {
+        "name": "Raam linksvoor status"
+      },
+      "tire_front_left_status": {
+        "name": "Band linksvoor status"
+      },
+      "door_front_right_status": {
+        "name": "Portier rechtsvoor status"
+      },
+      "window_front_right_status": {
+        "name": "Raam rechtsvoor status"
+      },
+      "tire_front_right_status": {
+        "name": "Band rechtsvoor status"
+      },
+      "door_hood_door_status": {
+        "name": "Portier motorkap status"
+      },
+      "window_hood_door_status": {
+        "name": "Raam motorkap status"
+      },
+      "tire_hood_door_status": {
+        "name": "Band motorkap status"
+      },
+      "door_trunk_status": {
+        "name": "Portier kofferbak status"
+      },
+      "window_trunk_status": {
+        "name": "Raam kofferbak status"
+      },
+      "tire_trunk_status": {
+        "name": "Band kofferbak status"
+      },
+      "door_trunk_door_status": {
+        "name": "Portier kofferbak status"
+      },
+      "window_trunk_door_status": {
+        "name": "Raam kofferbak status"
+      },
+      "tire_trunk_door_status": {
+        "name": "Band kofferbak status"
+      },
+      "door_rear_status": {
+        "name": "Portier achter status"
+      },
+      "window_rear_status": {
+        "name": "Raam achter status"
+      },
+      "tire_rear_status": {
+        "name": "Band achter status"
+      },
+      "door_roof_status": {
+        "name": "Portier dak status"
+      },
+      "window_roof_status": {
+        "name": "Raam dak status"
+      },
+      "tire_roof_status": {
+        "name": "Band dak status"
+      },
+      "door_sunroof_status": {
+        "name": "Portier schuifdak status"
+      },
+      "window_sunroof_status": {
+        "name": "Raam schuifdak status"
+      },
+      "tire_sunroof_status": {
+        "name": "Band schuifdak status"
+      },
+      "door_liftgate_status": {
+        "name": "Portier achterklep status"
+      },
+      "window_liftgate_status": {
+        "name": "Raam achterklep status"
+      },
+      "tire_liftgate_status": {
+        "name": "Band achterklep status"
+      },
+      "preconditioning_program_0_start": {
+        "name": "Start voorconditioneringsprogramma 0"
+      },
+      "preconditioning_program_0_enabled": {
+        "name": "Voorconditioneringsprogramma 0 ingeschakeld"
+      },
+      "preconditioning_program_1_start": {
+        "name": "Start voorconditioneringsprogramma 1"
+      },
+      "preconditioning_program_1_enabled": {
+        "name": "Voorconditioneringsprogramma 1 ingeschakeld"
+      },
+      "preconditioning_program_2_start": {
+        "name": "Start voorconditioneringsprogramma 2"
+      },
+      "preconditioning_program_2_enabled": {
+        "name": "Voorconditioneringsprogramma 2 ingeschakeld"
+      },
+      "preconditioning_program_3_start": {
+        "name": "Start voorconditioneringsprogramma 3"
+      },
+      "preconditioning_program_3_enabled": {
+        "name": "Voorconditioneringsprogramma 3 ingeschakeld"
+      },
+      "preconditioning_program_4_start": {
+        "name": "Start voorconditioneringsprogramma 4"
+      },
+      "preconditioning_program_4_enabled": {
+        "name": "Voorconditioneringsprogramma 4 ingeschakeld"
+      },
+      "preconditioning_program_5_start": {
+        "name": "Start voorconditioneringsprogramma 5"
+      },
+      "preconditioning_program_5_enabled": {
+        "name": "Voorconditioneringsprogramma 5 ingeschakeld"
+      },
+      "preconditioning_program_6_start": {
+        "name": "Start voorconditioneringsprogramma 6"
+      },
+      "preconditioning_program_6_enabled": {
+        "name": "Voorconditioneringsprogramma 6 ingeschakeld"
+      },
+      "preconditioning_program_7_start": {
+        "name": "Start voorconditioneringsprogramma 7"
+      },
+      "preconditioning_program_7_enabled": {
+        "name": "Voorconditioneringsprogramma 7 ingeschakeld"
+      },
+      "preconditioning_program_8_start": {
+        "name": "Start voorconditioneringsprogramma 8"
+      },
+      "preconditioning_program_8_enabled": {
+        "name": "Voorconditioneringsprogramma 8 ingeschakeld"
+      },
+      "preconditioning_program_9_start": {
+        "name": "Start voorconditioneringsprogramma 9"
+      },
+      "preconditioning_program_9_enabled": {
+        "name": "Voorconditioneringsprogramma 9 ingeschakeld"
+      },
+      "preconditioning_program_10_start": {
+        "name": "Start voorconditioneringsprogramma 10"
+      },
+      "preconditioning_program_10_enabled": {
+        "name": "Voorconditioneringsprogramma 10 ingeschakeld"
+      }
+    },
+    "binary_sensor": {
+      "telemetry_updated": {
+        "name": "Telemetrie bijgewerkt"
+      },
+      "telemetry_created": {
+        "name": "Telemetrie aangemaakt"
+      },
+      "privacy_mode": {
+        "name": "Privacymodus"
+      },
+      "daylight": {
+        "name": "Daglicht"
+      },
+      "outside_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "ignition": {
+        "name": "Contact"
+      },
+      "service_type": {
+        "name": "Servicetype"
+      },
+      "odometer": {
+        "name": "Kilometerstand"
+      },
+      "moving": {
+        "name": "In beweging"
+      },
+      "speed": {
+        "name": "Snelheid"
+      },
+      "acceleration": {
+        "name": "Acceleratie"
+      },
+      "alarm_status": {
+        "name": "Alarmstatus"
+      },
+      "powertrain_status": {
+        "name": "Status aandrijflijn"
+      },
+      "wipers": {
+        "name": "Ruitenwissers"
+      },
+      "service_battery_voltage": {
+        "name": "12V-accuspanning (bronwaarde)"
+      },
+      "service_battery_residual": {
+        "name": "Resterende 12V-accuwaarde (bronwaarde)"
+      },
+      "days_to_service": {
+        "name": "Dagen tot onderhoud"
+      },
+      "distance_to_service": {
+        "name": "Afstand tot onderhoud"
+      },
+      "preconditioning_status": {
+        "name": "Status voorconditionering"
+      },
+      "battery_capacity": {
+        "name": "Capaciteit hoogspanningsaccu"
+      },
+      "battery_residual_energy": {
+        "name": "Resterende energie hoogspanningsaccu"
+      },
+      "battery_health_capacity": {
+        "name": "Capaciteitsgezondheid hoogspanningsaccu"
+      },
+      "battery_health_resistance": {
+        "name": "Weerstandsgezondheid hoogspanningsaccu"
+      },
+      "battery_temperature": {
+        "name": "Temperatuur hoogspanningsaccu"
+      },
+      "charging_cable": {
+        "name": "Laadkabel"
+      },
+      "charging_status": {
+        "name": "Laadstatus"
+      },
+      "charging_speed": {
+        "name": "Laadsnelheid"
+      },
+      "charging_rate": {
+        "name": "Laadtempo"
+      },
+      "charging_mode": {
+        "name": "Laadmodus"
+      },
+      "charging_delayed_time": {
+        "name": "Tijdstip uitgesteld laden"
+      },
+      "charging_remaining_time": {
+        "name": "Resterende laadtijd"
+      },
+      "charge_limit": {
+        "name": "Laadlimiet"
+      },
+      "charging_settings_speed": {
+        "name": "Ingestelde laadsnelheid"
+      },
+      "charging_settings_mode": {
+        "name": "Ingestelde laadmodus"
+      },
+      "charging_schedule_start": {
+        "name": "Start laadschema"
+      },
+      "charging_schedule_enabled": {
+        "name": "Laadschema ingeschakeld"
+      },
+      "charging_schedule_count": {
+        "name": "Aantal laadprogramma's"
+      },
+      "battery_state_of_charge": {
+        "name": "Laadniveau hoogspanningsaccu"
+      },
+      "electric_range": {
+        "name": "Elektrische actieradius"
+      },
+      "fuel_level": {
+        "name": "Brandstofniveau"
+      },
+      "fuel_range": {
+        "name": "Actieradius brandstof"
+      },
+      "door_lock_status": {
+        "name": "Portiervergrendeling"
+      },
+      "window_lock_status": {
+        "name": "Raamvergrendeling"
+      },
+      "door_driver_status": {
+        "name": "Portier bestuurder status"
+      },
+      "window_driver_status": {
+        "name": "Raam bestuurder status"
+      },
+      "tire_driver_status": {
+        "name": "Band bestuurder status"
+      },
+      "door_passenger_status": {
+        "name": "Portier passagier status"
+      },
+      "window_passenger_status": {
+        "name": "Raam passagier status"
+      },
+      "tire_passenger_status": {
+        "name": "Band passagier status"
+      },
+      "door_rear_left_status": {
+        "name": "Portier linksachter status"
+      },
+      "window_rear_left_status": {
+        "name": "Raam linksachter status"
+      },
+      "tire_rear_left_status": {
+        "name": "Band linksachter status"
+      },
+      "door_rear_right_status": {
+        "name": "Portier rechtsachter status"
+      },
+      "window_rear_right_status": {
+        "name": "Raam rechtsachter status"
+      },
+      "tire_rear_right_status": {
+        "name": "Band rechtsachter status"
+      },
+      "door_front_left_status": {
+        "name": "Portier linksvoor status"
+      },
+      "window_front_left_status": {
+        "name": "Raam linksvoor status"
+      },
+      "tire_front_left_status": {
+        "name": "Band linksvoor status"
+      },
+      "door_front_right_status": {
+        "name": "Portier rechtsvoor status"
+      },
+      "window_front_right_status": {
+        "name": "Raam rechtsvoor status"
+      },
+      "tire_front_right_status": {
+        "name": "Band rechtsvoor status"
+      },
+      "door_hood_door_status": {
+        "name": "Portier motorkap status"
+      },
+      "window_hood_door_status": {
+        "name": "Raam motorkap status"
+      },
+      "tire_hood_door_status": {
+        "name": "Band motorkap status"
+      },
+      "door_trunk_status": {
+        "name": "Portier kofferbak status"
+      },
+      "window_trunk_status": {
+        "name": "Raam kofferbak status"
+      },
+      "tire_trunk_status": {
+        "name": "Band kofferbak status"
+      },
+      "door_trunk_door_status": {
+        "name": "Portier kofferbak status"
+      },
+      "window_trunk_door_status": {
+        "name": "Raam kofferbak status"
+      },
+      "tire_trunk_door_status": {
+        "name": "Band kofferbak status"
+      },
+      "door_rear_status": {
+        "name": "Portier achter status"
+      },
+      "window_rear_status": {
+        "name": "Raam achter status"
+      },
+      "tire_rear_status": {
+        "name": "Band achter status"
+      },
+      "door_roof_status": {
+        "name": "Portier dak status"
+      },
+      "window_roof_status": {
+        "name": "Raam dak status"
+      },
+      "tire_roof_status": {
+        "name": "Band dak status"
+      },
+      "door_sunroof_status": {
+        "name": "Portier schuifdak status"
+      },
+      "window_sunroof_status": {
+        "name": "Raam schuifdak status"
+      },
+      "tire_sunroof_status": {
+        "name": "Band schuifdak status"
+      },
+      "door_liftgate_status": {
+        "name": "Portier achterklep status"
+      },
+      "window_liftgate_status": {
+        "name": "Raam achterklep status"
+      },
+      "tire_liftgate_status": {
+        "name": "Band achterklep status"
+      },
+      "preconditioning_program_0_start": {
+        "name": "Start voorconditioneringsprogramma 0"
+      },
+      "preconditioning_program_0_enabled": {
+        "name": "Voorconditioneringsprogramma 0 ingeschakeld"
+      },
+      "preconditioning_program_1_start": {
+        "name": "Start voorconditioneringsprogramma 1"
+      },
+      "preconditioning_program_1_enabled": {
+        "name": "Voorconditioneringsprogramma 1 ingeschakeld"
+      },
+      "preconditioning_program_2_start": {
+        "name": "Start voorconditioneringsprogramma 2"
+      },
+      "preconditioning_program_2_enabled": {
+        "name": "Voorconditioneringsprogramma 2 ingeschakeld"
+      },
+      "preconditioning_program_3_start": {
+        "name": "Start voorconditioneringsprogramma 3"
+      },
+      "preconditioning_program_3_enabled": {
+        "name": "Voorconditioneringsprogramma 3 ingeschakeld"
+      },
+      "preconditioning_program_4_start": {
+        "name": "Start voorconditioneringsprogramma 4"
+      },
+      "preconditioning_program_4_enabled": {
+        "name": "Voorconditioneringsprogramma 4 ingeschakeld"
+      },
+      "preconditioning_program_5_start": {
+        "name": "Start voorconditioneringsprogramma 5"
+      },
+      "preconditioning_program_5_enabled": {
+        "name": "Voorconditioneringsprogramma 5 ingeschakeld"
+      },
+      "preconditioning_program_6_start": {
+        "name": "Start voorconditioneringsprogramma 6"
+      },
+      "preconditioning_program_6_enabled": {
+        "name": "Voorconditioneringsprogramma 6 ingeschakeld"
+      },
+      "preconditioning_program_7_start": {
+        "name": "Start voorconditioneringsprogramma 7"
+      },
+      "preconditioning_program_7_enabled": {
+        "name": "Voorconditioneringsprogramma 7 ingeschakeld"
+      },
+      "preconditioning_program_8_start": {
+        "name": "Start voorconditioneringsprogramma 8"
+      },
+      "preconditioning_program_8_enabled": {
+        "name": "Voorconditioneringsprogramma 8 ingeschakeld"
+      },
+      "preconditioning_program_9_start": {
+        "name": "Start voorconditioneringsprogramma 9"
+      },
+      "preconditioning_program_9_enabled": {
+        "name": "Voorconditioneringsprogramma 9 ingeschakeld"
+      },
+      "preconditioning_program_10_start": {
+        "name": "Start voorconditioneringsprogramma 10"
+      },
+      "preconditioning_program_10_enabled": {
+        "name": "Voorconditioneringsprogramma 10 ingeschakeld"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Locatie"
+      }
+    }
   }
 }
