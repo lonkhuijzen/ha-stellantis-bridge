@@ -79,6 +79,7 @@ def test_ssdp():
     assert snap.raw is raw
     f = snap.fields
     assert f["battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
+    assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
     assert f["battery_health_capacity"].value == 97 and "battery_capacity" not in f
     assert f["battery_temperature"].value == 23 and f["battery_residual_energy"].value == 13160
@@ -148,8 +149,9 @@ def test_psa():
         and f["battery_capacity"].value == 36672
         and f["battery_residual_energy"].value == 24736
     )
-    assert "battery_health_capacity" not in f and "charging_speed" not in f
-    assert f["charging_rate"].value == 0 and f["charging_schedule_count"].value == 0
+    assert "battery_health_capacity" not in f and "charging_rate" not in f
+    assert f["charging_speed"].unit == "km/h"
+    assert f["charging_speed"].value == 0 and f["charging_schedule_count"].value == 0
     assert (
         f["location"].attributes["altitude"] == 0
         and f["location"].attributes["heading"] == 126

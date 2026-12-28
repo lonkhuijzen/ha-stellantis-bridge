@@ -143,9 +143,6 @@
       "charging_speed": {
         "name": "Charging speed"
       },
-      "charging_rate": {
-        "name": "Charging rate"
-      },
       "charging_mode": {
         "name": "Charging mode"
       },
@@ -480,9 +477,6 @@
       },
       "charging_speed": {
         "name": "Charging speed"
-      },
-      "charging_rate": {
-        "name": "Charging rate"
       },
       "charging_mode": {
         "name": "Charging mode"

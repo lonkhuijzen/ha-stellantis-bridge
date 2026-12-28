@@ -114,6 +114,12 @@ def _remove_legacy_entities(hass, entry, vin):
         if entity.platform != DOMAIN or not entity.unique_id.startswith(prefix):
             continue
         key = entity.unique_id[len(prefix):]
+        if key == "charging_rate":
+            # Keep the existing entity_id, history and user customisations.
+            target = f"{vin}_charging_speed"
+            if registry.async_get_entity_id("sensor", DOMAIN, target) is None:
+                registry.async_update_entity(entity.entity_id, new_unique_id=target)
+            continue
         if (
             key in _LEGACY_KEYS
             or key.startswith("tyre_")

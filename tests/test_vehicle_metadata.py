@@ -54,3 +54,21 @@ async def test_space_unavailable():
     with patch("custom_components.stellantis_bridge.metadata._space",
                AsyncMock(side_effect=TimeoutError)):
         assert await jeep_metadata(None, "name", "password", ["car"]) == {}
+
+
+def test_charging_rate_migration():
+    from custom_components.stellantis_bridge import _remove_legacy_entities, er
+
+    entity = SimpleNamespace(platform="stellantis_bridge", unique_id="car_charging_rate",
+                             entity_id="sensor.corsa_laadtempo")
+    entry = SimpleNamespace(entry_id="entry")
+    with patch.object(er, "async_get") as get, patch.object(
+        er, "async_entries_for_config_entry", return_value=[entity]
+    ):
+        registry = get.return_value
+        registry.async_get_entity_id.return_value = None
+        _remove_legacy_entities(None, entry, "car")
+        registry.async_update_entity.assert_called_once_with(
+            entity.entity_id, new_unique_id="car_charging_speed"
+        )
+        registry.async_remove.assert_not_called()

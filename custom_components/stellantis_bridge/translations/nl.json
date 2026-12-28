@@ -143,9 +143,6 @@
       "charging_speed": {
         "name": "Laadsnelheid"
       },
-      "charging_rate": {
-        "name": "Laadtempo"
-      },
       "charging_mode": {
         "name": "Laadmodus"
       },
@@ -480,9 +477,6 @@
       },
       "charging_speed": {
         "name": "Laadsnelheid"
-      },
-      "charging_rate": {
-        "name": "Laadtempo"
       },
       "charging_mode": {
         "name": "Laadmodus"

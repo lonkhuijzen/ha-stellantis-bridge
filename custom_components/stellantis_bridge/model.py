@@ -287,11 +287,12 @@ def normalize(backend, raw):
             section = {**obj(backup.get(part)), **obj(battery.get(part))}
             read(section, attr, key, name, unit, dc, energy)
         charging = {**obj(old.get("charging")), **obj(ext.get("charging"))}
+        # Both APIs report kilometres of range added per hour. Zero is valid.
+        speed_key = "chargingSpeed" if charging.get("chargingSpeed") is not None else "chargingRate"
+        read(charging, speed_key, "charging_speed", "Charging speed", "km/h", "speed", energy)
         for attr, key, name in [
             ("plugged", "charging_cable", "Charging cable"),
             ("status", "charging_status", "Charging status"),
-            ("chargingSpeed", "charging_speed", "Charging speed"),
-            ("chargingRate", "charging_rate", "Charging rate"),
             ("chargingMode", "charging_mode", "Charging mode"),
             ("nextDelayedTime", "charging_delayed_time", "Delayed charging time"),
             ("remainingTime", "charging_remaining_time", "Remaining charging time"),

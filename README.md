@@ -1,4 +1,4 @@
-# Stellantis Bridge 0.2.4
+# Stellantis Bridge 0.2.5
 
 ## Voertuiggegevens en afbeelding
 
