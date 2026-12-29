@@ -102,6 +102,7 @@ class Client:
         self.state = state
         self._save = on_state_change
         self._lock = asyncio.Lock()
+        self._maintenance_links: dict[str, str] = {}
 
     def login_request(self) -> Login:
         state = secrets.token_urlsafe(24)
@@ -256,9 +257,29 @@ class Client:
             for i in items
         ):
             raise PSAError("Invalid vehicle list")
+        for item in items:
+            links = item.get("links") or item.get("_links") or {}
+            maintenance = links.get("maintenance") or {}
+            href = maintenance.get("href")
+            if isinstance(href, str):
+                self._maintenance_links[str(item["id"])] = href
         return items
 
     async def get_telemetry(self, vehicle_id: str) -> dict:
         if not vehicle_id or vehicle_id in (".", ".."):
             raise PSAError("Invalid vehicle identifier")
-        return await self._get(VEHICLES + "/" + quote(vehicle_id, safe="") + "/status")
+        data = await self._get(VEHICLES + "/" + quote(vehicle_id, safe="") + "/status")
+        try:
+            if vehicle_id not in self._maintenance_links:
+                await self.list_vehicles()
+            href = self._maintenance_links.get(vehicle_id)
+            if href:
+                url = urlsplit(href)
+                if url.scheme == "https" and url.netloc == "api.groupe-psa.com" and not url.fragment:
+                    maintenance = await self._get(href)
+                    if maintenance:
+                        data["maintenance"] = maintenance
+        except PSAError:
+            # Optional maintenance must not interrupt vehicle telemetry.
+            pass
+        return data
