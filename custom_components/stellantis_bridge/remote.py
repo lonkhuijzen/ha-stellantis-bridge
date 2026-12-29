@@ -90,6 +90,14 @@ def publish(vin, customer, access, params, service="ThermalPrecond"):
             return
         if "return_code" in d:
             code = str(d["return_code"])
+            if service == "ThermalPrecond" and code.isdecimal() and code != "0":
+                # Only expose short textual reasons, never the MQTT message or IDs.
+                reason = d.get("reason")
+                if (isinstance(reason, str) and re.fullmatch(r"[a-zA-Z][a-zA-Z ._-]{0,119}", reason)
+                        and not any(str(v).lower() in reason.lower()
+                                    for v in (vin, customer, access, corr) if v)):
+                    finish(f"{code} ({reason})")
+                    return
             finish(code if code.isdecimal() else "rejected")
 
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv311,
@@ -221,12 +229,17 @@ async def _ssdp(co, cmd, action):
             await asyncio.sleep(4)
 
 
+async def _opel_climate(co):
+    raw = await co.api.telemetry(co.car)
+    climate = raw.get("preconditioning") or raw.get("preconditionning") or {}
+    return climate.get("airConditioning") or {}
+
+
 async def command(co, enabled):
     if co.backend == "ssdp":
         action = "climate start" if enabled else "climate stop"
         return await _ssdp(co, preconditioning(enabled), action)
-    raw = await co.api.telemetry(co.car)
-    air = (raw.get("preconditioning") or raw.get("preconditionning") or {}).get("airConditioning", {})
+    air = await _opel_climate(co)
     params = {"asap": "activate" if enabled else "deactivate", "programs": programs(air)}
     await _opel(co, params)
 
@@ -353,6 +366,21 @@ async def set_climate_control_schedule(co, items):
             item["recurrence"] = "Daily"
             if item["start"] == "PT0S":
                 item["start"] = "PT0H0M"
-        await _opel(co, {"programs": programs({"programs": converted})})
+        # ThermalPrecond carries the immediate setting alongside the timers.
+        # Read it from the car, independent of each timer's enabled flag.
+        air = await _opel_climate(co)
+        requested = programs({"programs": converted})
+        if requested == programs(air):
+            return
+        if seen != {p["slot"] for p in air["programs"] if p is not None}:
+            raise RemoteError("MyOpel climate slots changed, refresh the schedule")
+        status = str(air.get("status")).lower()
+        if status in ("enabled", "active", "inprogress", "running", "activated"):
+            asap = "activate"
+        elif status in ("disabled", "inactive", "stopped", "finished", "scheduled", "deactivated"):
+            asap = "deactivate"
+        else:
+            raise RemoteError("Cannot determine current MyOpel climate status")
+        await _opel(co, {"asap": asap, "programs": requested})
     else:
         raise RemoteError("Unsupported climate backend")
