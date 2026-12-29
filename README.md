@@ -1,4 +1,8 @@
-# Stellantis Bridge 0.3.5
+# Stellantis Bridge 0.3.6
+
+Bij de Jeep Compass heet de sensor voor `doorsState.RearWindow` nu **Status achterklep**.
+Deze interpretatie is nog niet fysiek bevestigd. De sensor voor
+`windowsState.RearWindow` blijft **Status achterruit**. Beide ID’s blijven gelijk.
 
 Beide voertuigen tonen de sensor **Tijdstip uitgesteld laden**.
 De Jeep gebruikt `schedule.unitary.start` en de Opel `nextDelayedTime`.
@@ -38,7 +42,7 @@ permanente laadblokkering en bedient de laadpaal niet.
 ## Voertuig wekken
 
 De knop **Voertuig wekken** (Engels **Wake up**, entiteits-ID eindigt op
-`_wake_up`) gebruikt de bestaande autorisatie van de aircoschakelaar.
+`_wake_up`) gebruikt de bestaande autorisatie van de schakelaar voor klimaatregeling.
 Roep de knop in een automatisering aan met `button.press`. De Jeep krijgt
 een SSDP Wakeup en de Opel een MQTT-statusverzoek via `/VehCharge/state`.
 Na bevestiging haalt Home Assistant de telemetrie op en controleert die
@@ -54,14 +58,14 @@ de opdracht opnieuw te versturen.
 
 De platformsensor toont voor MyOpel de gebruikte API-koppeling (PSA) en voor Jeep het veld `sdp` uit SPACE.
 
-## Airco aan en uit
+## Klimaatregeling aan en uit
 
 Kopieer bij handmatige installatie de map `custom_components/stellantis_bridge`
 uit deze versie naar de gelijknamige map onder de configuratiemap. Herstart
 Home Assistant. De bestaande voertuigen blijven geregistreerd.
 
 Kies onder **Instellingen → Apparaten & diensten → Stellantis Bridge** per
-voertuig **Configureren** (tandwiel). De schakelaar **Airco** met achtervoegsel
+voertuig **Configureren** (tandwiel). De schakelaar **Klimaatregeling** met achtervoegsel
 `air_conditioning` blijft tot activering niet beschikbaar.
 
 - **Jeep** gebruikt een bestaand SSDP Remote-kanaal. Kies **SMS**, voer de
@@ -168,6 +172,19 @@ Bescherm de configuratiemap en back-ups. De tracker kan locatiegeschiedenis opbo
 De API-clients vernieuwen tokens. Bij een verlopen of geweigerde sessie is opnieuw
 aanmelden via Home Assistant nodig. Standaard wordt de Jeep elke 300 seconden en
 de Opel elke 60 seconden uitgelezen. Polling leest de laatste cloudstatus en wekt de auto niet.
+
+## Genormaliseerde waarden
+
+De laadstatus gebruikt `InProgress`, `Finished` en `Delayed` voor respectievelijk
+`Charging`, `Completed` en `Deferred`. Contact gebruikt `Stop` voor `Off`.
+Aandrijving gebruikt `Electric` voor `BEV`. Bij omzetting blijft de bronwaarde
+in `raw_value` staan. De vergrendelingsstatus toont de achterportieren eerst.
+Het attribuut `states` bewaart de oorspronkelijke volgorde.
+
+Een ingevuld enkelvoudig schema telt als één programma. Ook uitgeschakelde
+programma’s tellen mee. Een lege lijst betekent nul programma’s en geen actief
+programma. Bij ontbrekende schemagegevens blijft de status onbekend.
+Een starttijd op zichzelf bewijst geen actief programma.
 
 ## Gegevensmodel
 

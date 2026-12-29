@@ -186,7 +186,7 @@
         "name": "Resterende energie hoogspanningsaccu"
       },
       "high_voltage_battery_health_capacity": {
-        "name": "Capaciteitsgezondheid hoogspanningsaccu"
+        "name": "Capaciteitsbehoud hoogspanningsaccu"
       },
       "high_voltage_battery_health_resistance": {
         "name": "Weerstandsgezondheid hoogspanningsaccu"
@@ -335,7 +335,7 @@
         }
       },
       "door_driver_status": {
-        "name": "Portier bestuurder status",
+        "name": "Status bestuurdersportier",
         "state": {
           "Closed": "Gesloten",
           "Open": "Open",
@@ -378,7 +378,7 @@
         }
       },
       "door_passenger_status": {
-        "name": "Portier passagier status",
+        "name": "Status passagiersportier",
         "state": {
           "Closed": "Gesloten",
           "Open": "Open",
@@ -421,7 +421,7 @@
         }
       },
       "door_rear_left_status": {
-        "name": "Portier linksachter status",
+        "name": "Status portier linksachter",
         "state": {
           "Closed": "Gesloten",
           "Open": "Open",
@@ -464,7 +464,7 @@
         }
       },
       "door_rear_right_status": {
-        "name": "Portier rechtsachter status",
+        "name": "Status portier rechtsachter",
         "state": {
           "Closed": "Gesloten",
           "Open": "Open",
@@ -593,7 +593,7 @@
         }
       },
       "door_hood_door_status": {
-        "name": "Portier motorkap status",
+        "name": "Status motorkap",
         "state": {
           "Closed": "Gesloten",
           "Open": "Open",
@@ -1050,6 +1050,20 @@
           "Unknown": "Onbekend",
           "NotAvailable": "Niet beschikbaar"
         }
+      },
+      "jeep_tailgate_status": {
+        "name": "Status achterklep",
+        "state": {
+          "Closed": "Gesloten",
+          "Open": "Open",
+          "Opened": "Open",
+          "Ajar": "Op een kier",
+          "PartiallyOpen": "Gedeeltelijk open",
+          "Opening": "Bezig met openen",
+          "Closing": "Bezig met sluiten",
+          "Unknown": "Onbekend",
+          "NotAvailable": "Niet beschikbaar"
+        }
       }
     },
     "binary_sensor": {
@@ -1117,7 +1131,7 @@
         "name": "Resterende energie hoogspanningsaccu"
       },
       "high_voltage_battery_health_capacity": {
-        "name": "Capaciteitsgezondheid hoogspanningsaccu"
+        "name": "Capaciteitsbehoud hoogspanningsaccu"
       },
       "high_voltage_battery_health_resistance": {
         "name": "Weerstandsgezondheid hoogspanningsaccu"
@@ -1177,7 +1191,7 @@
         "name": "Raamvergrendeling"
       },
       "door_driver_status": {
-        "name": "Portier bestuurder status"
+        "name": "Status bestuurdersportier"
       },
       "window_driver_status": {
         "name": "Raam bestuurder status"
@@ -1186,7 +1200,7 @@
         "name": "Band bestuurder status"
       },
       "door_passenger_status": {
-        "name": "Portier passagier status"
+        "name": "Status passagiersportier"
       },
       "window_passenger_status": {
         "name": "Raam passagier status"
@@ -1195,7 +1209,7 @@
         "name": "Band passagier status"
       },
       "door_rear_left_status": {
-        "name": "Portier linksachter status"
+        "name": "Status portier linksachter"
       },
       "window_rear_left_status": {
         "name": "Raam linksachter status"
@@ -1204,7 +1218,7 @@
         "name": "Band linksachter status"
       },
       "door_rear_right_status": {
-        "name": "Portier rechtsachter status"
+        "name": "Status portier rechtsachter"
       },
       "window_rear_right_status": {
         "name": "Raam rechtsachter status"
@@ -1231,7 +1245,7 @@
         "name": "Band rechtsvoor status"
       },
       "door_hood_door_status": {
-        "name": "Portier motorkap status"
+        "name": "Status motorkap"
       },
       "window_hood_door_status": {
         "name": "Raam motorkap status"
@@ -1375,7 +1389,7 @@
         "name": "Correctie hoogspanningsaccu (×1,343)"
       },
       "air_conditioning": {
-        "name": "Airco"
+        "name": "Klimaatregeling"
       },
       "charging": {
         "name": "Laden"
@@ -1395,21 +1409,21 @@
   "options": {
     "step": {
       "init": {
-        "title": "Airco",
+        "title": "Klimaatregeling",
         "description": "SMS registreert een nieuwe authenticator. Home Assistant bewaart je pincode en tokens lokaal voor afstandsbediening. Beveilig je configuratie en back-ups.",
         "data": {
           "method": "Autorisatiemethode"
         }
       },
       "verify": {
-        "title": "Airco",
+        "title": "Klimaatregeling",
         "data": {
           "pin": "Pincode van de voertuigapp",
           "sms_code": "Sms-code"
         }
       },
       "existing": {
-        "title": "Airco",
+        "title": "Klimaatregeling",
         "description": "Kopieer opel_otp.json naar de configuratiemap van Home Assistant. Gebruik de registratie daarna uitsluitend in de Bridge en verwijder de kopie uit de configuratiemap.",
         "data": {
           "pin": "Pincode van de voertuigapp"

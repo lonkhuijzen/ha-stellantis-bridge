@@ -17,7 +17,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .backends import API_ERRORS, AUTH_ERRORS, BACKENDS, Car
 from .const import BATTERY_CORRECTION, DOMAIN
 from .metadata import opel_metadata
-from .model import Field, normalize
+from .model import Field, canonical_value, normalize
 
 PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME)
 
@@ -75,7 +75,9 @@ class VehicleCoordinator(DataUpdateCoordinator):
             value = fields.get(key)
             if value is None:
                 continue
-            attributes = {}
+            original = value
+            value = canonical_value(key, original)
+            attributes = {"raw_value": original} if original != value else {}
             if isinstance(value, list):
                 attributes["codes"] = value
                 value = len(value)

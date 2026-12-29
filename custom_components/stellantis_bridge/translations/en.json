@@ -1050,6 +1050,20 @@
           "Unknown": "Unknown",
           "NotAvailable": "Not available"
         }
+      },
+      "jeep_tailgate_status": {
+        "name": "Tailgate status",
+        "state": {
+          "Closed": "Closed",
+          "Open": "Open",
+          "Opened": "Opened",
+          "Ajar": "Ajar",
+          "PartiallyOpen": "Partially Open",
+          "Opening": "Opening",
+          "Closing": "Closing",
+          "Unknown": "Unknown",
+          "NotAvailable": "Not available"
+        }
       }
     },
     "binary_sensor": {

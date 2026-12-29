@@ -65,6 +65,36 @@ def _clock(value):
     return f"{hours:02d}:{minutes:02d}"
 
 
+_ALIASES = {
+    "charging_status": {"Charging": "InProgress", "Completed": "Finished", "Deferred": "Delayed"},
+    "ignition": {"Off": "Stop"},
+    "motorization": {"BEV": "Electric"},
+}
+
+
+def canonical_value(key, value):
+    if not isinstance(value, str):
+        return value
+    return _ALIASES.get(key, {}).get(value, value)
+
+
+def schedule_summary(schedule):
+    """Count configured programs, including disabled ones. Missing is unknown."""
+    if isinstance(schedule, list):
+        programs = schedule
+    elif isinstance(schedule, dict) and isinstance(schedule.get("unitary"), dict):
+        programs = [schedule["unitary"]]
+    else:
+        return None, None
+    if any(not isinstance(p, dict) or not p for p in programs):
+        return None, None
+    flags = [p.get("enabled") for p in programs]
+    enabled = True if any(flag is True for flag in flags) else (
+        False if all(flag is False for flag in flags) else None
+    )
+    return len(programs), enabled
+
+
 def normalize(backend, raw, *, correction=True):
     root = obj(raw)
     car = obj(root.get("vehicle")) if backend == "ssdp" else root
@@ -89,7 +119,12 @@ def normalize(backend, raw, *, correction=True):
         fields[key] = Field(name, value, attrs or {}, unit, dc, platform)
 
     def read(part, attr, key, name, unit=None, dc=None, parent=None):
-        add(key, name, part.get(attr), stamp(parent or {}, part), unit, dc)
+        raw_value = part.get(attr)
+        value = canonical_value(key, raw_value)
+        attrs = stamp(parent or {}, part)
+        if value != raw_value:
+            attrs["raw_value"] = raw_value
+        add(key, name, value, attrs, unit, dc)
 
     read(root, "updatedAt", "telemetry_updated", "Telemetry updated", dc="timestamp")
     read(root, "createdAt", "telemetry_created", "Telemetry created", dc="timestamp")
@@ -183,7 +218,7 @@ def normalize(backend, raw, *, correction=True):
             add(
                 prefix + "_lock_status",
                 f"{title} lock status",
-                ", ".join(map(str, locks)),
+                ", ".join(sorted(map(str, locks), key=lambda s: (not s.startswith("RearDoors"), s))),
                 {**stamp(section), "states": locks},
             )
         for item in rows(section.get("opening")):
@@ -342,16 +377,11 @@ def normalize(backend, raw, *, correction=True):
         add("charging_delayed_time", "Delayed charging time",
             _clock(scheduled if use_schedule else delayed),
             stamp(energy, unitary if use_schedule else charging))
-        read(
-            unitary, "enabled", "charging_schedule_enabled", "Charging schedule enabled", parent=energy
-        )
-        if isinstance(schedule, list):
-            add(
-                "charging_schedule_count",
-                "Charging schedule count",
-                len(schedule),
-                {**stamp(energy), "schedule": schedule},
-            )
+        count, enabled = schedule_summary(schedule)
+        attrs = stamp(energy, charging, obj(schedule), unitary)
+        add("charging_schedule_enabled", "Charging schedule enabled", enabled, attrs)
+        add("charging_schedule_count", "Charging schedule count", count,
+            {**attrs, "schedule": schedule})
     if not fields:
         raise ValueError("No recognizable telemetry")
     return Snapshot(raw, fields)
