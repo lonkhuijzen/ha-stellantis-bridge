@@ -1,4 +1,4 @@
-# Stellantis Bridge 0.3.7
+# Stellantis Bridge 0.3.8
 
 De Bridge migreert de volgende sleutels bij het laden. Controleer vaste ID’s in automatiseringen en dashboards. De achterklepwijziging geldt alleen voor de Compass.
 
