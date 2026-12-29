@@ -100,7 +100,7 @@ class AirConditioning(RemoteSwitch):
 
     @property
     def is_on(self):
-        field = self.coordinator.data.fields.get("preconditioning_status")
+        field = self.coordinator.data.fields.get("climate_control_status")
         value = str(field.value).lower() if field else ""
         if value in ("enabled", "active", "inprogress", "running", "activated"):
             return True
