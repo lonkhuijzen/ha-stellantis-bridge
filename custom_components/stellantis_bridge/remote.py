@@ -13,7 +13,7 @@ import aiohttp
 import paho.mqtt.client as mqtt
 from stellantis_ssdp import JEEP_EU
 from stellantis_ssdp.inwebo import SoftToken, SoftTokenState
-from stellantis_ssdp.remote import charge_now, preconditioning, remote_result, wakeup
+from stellantis_ssdp.remote import charge_now, deferred_charge, preconditioning, remote_result, wakeup
 
 from .stellantis_psa.profiles import MYOPEL_NL
 
@@ -279,3 +279,31 @@ async def set_charging(co, enabled):
         "program": {"hour": hour, "minute": minute},
         "type": "immediate" if enabled else "delayed",
     }, "VehCharge")
+
+
+async def set_charging_time(co, value):
+    """Update the vehicle clock time without sending a separate charge toggle."""
+    if value.second or value.microsecond or value.tzinfo is not None:
+        raise RemoteError("Use a vehicle clock time in whole minutes")
+    hour, minute = value.hour, value.minute
+    if co.backend == "ssdp":
+        parts = (f"{hour}H" if hour else "") + (f"{minute}M" if minute else "")
+        start = "PT" + (parts or "0S")
+        return await _ssdp(co, deferred_charge(start), "set charging time")
+
+    from .model import normalize
+
+    raw = await co.api.telemetry(co.car)
+    fields = normalize("psa", raw).fields
+    field = fields.get("charging_status")
+    status = str(field.value).lower() if field else ""
+    if status in {"inprogress", "charging"}:
+        mode = "immediate"
+    elif status in {"finished", "disconnected", "connected", "stopped", "paused",
+                    "pending", "waiting", "delayed", "deferred", "scheduled",
+                    "notcharging", "completed", "interrupted"}:
+        mode = "delayed"
+    else:
+        raise RemoteError("Cannot determine current MyOpel charging status")
+    await _opel(co, {"program": {"hour": hour, "minute": minute}, "type": mode},
+                "VehCharge")

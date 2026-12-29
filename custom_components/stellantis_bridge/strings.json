@@ -1391,6 +1391,11 @@
       "wake_up": {
         "name": "Wake up"
       }
+    },
+    "time": {
+      "delayed_charging_start": {
+        "name": "Delayed charging start"
+      }
     }
   },
   "options": {

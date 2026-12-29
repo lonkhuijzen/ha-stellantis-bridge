@@ -19,7 +19,7 @@ from .const import BATTERY_CORRECTION, DOMAIN
 from .metadata import opel_metadata
 from .model import Field, normalize
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):

@@ -1,4 +1,18 @@
-# Stellantis Bridge 0.3.3
+# Stellantis Bridge 0.3.4
+
+## Starttijd uitgesteld laden
+
+Wijzig het tijdstip per auto met **Starttijd uitgesteld laden**. Het tijdveld
+(`time`, achtervoegsel `_delayed_charging_start`) toont de laatste tijd uit
+de voertuigtelemetrie. Voorbeeld: `PT0S` wordt 00:00 en `PT23H30M` wordt 23:30.
+Gebruik hele minuten. De instelling gebruikt de bestaande autorisatie.
+
+De Jeep ontvangt alleen het tijdstip. De Opel ontvangt via MQTT het uur en
+de minuten samen met de laadmodus. Bij actief laden vraagt de Bridge direct
+laden aan, anders uitgesteld laden. Dat kan uitgesteld laden activeren.
+Bij onbekende status wordt geen tijd verstuurd. De Bridge controleert na de
+opdracht de tijd opnieuw. De weergegeven waarde kan achterlopen.
+
 
 ## Laden
 
