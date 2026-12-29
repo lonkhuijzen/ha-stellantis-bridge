@@ -14,8 +14,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     entities = [WakeUp(co)]
     if co.backend == "ssdp":
         entities.extend(RemoteButton(co, action, enabled)
-                        for action in ("lights", "horn", "locking")
-                        for enabled in (True, False))
+                        for action in ("lights", "horn")
+                        for enabled in (True,))
     async_add_entities(entities)
 
 
@@ -74,7 +74,7 @@ class RemoteButton(WakeUp):
         super().__init__(coordinator)
         self.action = action
         self.enabled = enabled
-        key = ("lock_doors" if enabled else "unlock_doors") if action == "locking" else action + ("_on" if enabled else "_off")
+        key = action
         self.key = key
         self._attr_unique_id = f"{coordinator.car.vin}_{key}"
         self._attr_name = key.replace("_", " ").capitalize()
