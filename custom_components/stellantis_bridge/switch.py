@@ -1,5 +1,4 @@
 """Climate control and battery correction."""
-import asyncio
 from contextlib import suppress
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -56,7 +55,7 @@ class AirConditioning(CoordinatorEntity, SwitchEntity):
         vin = coordinator.car.vin
         self._attr_unique_id = f"{vin}_air_conditioning"
         self._attr_device_info = {"identifiers": {(DOMAIN, vin)}}
-        self._lock = asyncio.Lock()
+        self._lock = coordinator.remote_lock
 
     @property
     def suggested_object_id(self):

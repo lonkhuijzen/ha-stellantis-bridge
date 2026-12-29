@@ -1,4 +1,17 @@
-# Stellantis Bridge 0.3.1
+# Stellantis Bridge 0.3.2
+
+## Voertuig wekken
+
+De knop **Voertuig wekken** (Engels **Wake up**, entiteits-ID eindigt op
+`_wake_up`) gebruikt de bestaande autorisatie van de aircoschakelaar.
+Roep de knop in een automatisering aan met `button.press`. De Jeep krijgt
+een SSDP Wakeup en de Opel een MQTT-statusverzoek via `/VehCharge/state`.
+Na bevestiging haalt Home Assistant de telemetrie op en controleert die
+15 seconden later opnieuw. De cloud kan nog oude gegevens teruggeven.
+De knop verandert de laadstand en de klimaatregeling niet. Reguliere
+polling blijft passief. Een time-out leidt niet tot een tweede wekcommando.
+
+## Klimaatmeldingen
 
 Bij een geweigerde Jeep-klimaatopdracht toont Home Assistant de actie en de
 SSDP-foutcode uit `failureCause`. De Bridge ververst de telemetrie zonder

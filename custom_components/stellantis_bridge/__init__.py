@@ -1,5 +1,6 @@
 """Stellantis Bridge."""
 
+import asyncio
 import logging
 import re
 from datetime import timedelta
@@ -18,7 +19,7 @@ from .const import BATTERY_CORRECTION, DOMAIN
 from .metadata import opel_metadata
 from .model import Field, normalize
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):
@@ -30,6 +31,7 @@ class VehicleCoordinator(DataUpdateCoordinator):
             config_entry=entry,
             update_interval=timedelta(seconds=entry.data["interval"]),
         )
+        self.remote_lock = asyncio.Lock()
         self.car = Car(**entry.data["car"])
         self.backend = entry.data["backend"]
         self.metadata = dict(entry.data.get("space" if self.backend == "ssdp" else "profile", {}))

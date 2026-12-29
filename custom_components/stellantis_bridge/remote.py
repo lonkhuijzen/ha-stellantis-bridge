@@ -1,4 +1,4 @@
-"""Remote climate authorization and commands. No MQTT broker required in HA."""
+"""Remote authorization and commands. No MQTT broker required in HA."""
 
 import asyncio
 from datetime import datetime, timezone
@@ -13,7 +13,7 @@ import aiohttp
 import paho.mqtt.client as mqtt
 from stellantis_ssdp import JEEP_EU
 from stellantis_ssdp.inwebo import SoftToken, SoftTokenState
-from stellantis_ssdp.remote import preconditioning, remote_result
+from stellantis_ssdp.remote import preconditioning, remote_result, wakeup
 
 from .stellantis_psa.profiles import MYOPEL_NL
 
@@ -53,7 +53,7 @@ def programs(air):
     return result
 
 
-def publish(vin, customer, access, params):
+def publish(vin, customer, access, params, service="ThermalPrecond"):
     """One bounded Paho session in an executor. Never replay a command."""
     now = datetime.now(timezone.utc)
     corr = uuid4().hex + now.strftime("%Y%m%d%H%M%S%f")[:-3]
@@ -104,7 +104,7 @@ def publish(vin, customer, access, params):
         if not ready.wait(25):
             raise RemoteError("MQTT connection timeout")
         if not done.is_set():
-            topic = f"psa/RemoteServices/from/cid/{customer}/ThermalPrecond"
+            topic = f"psa/RemoteServices/from/cid/{customer}/{service}"
             c.publish(topic, json.dumps(payload), qos=0).wait_for_publish(10)
         if not done.wait(120):
             raise RemoteError("MQTT result unknown")
@@ -199,36 +199,49 @@ async def enroll(co, pin, code):
     co.async_update_listeners()
 
 
-async def command(co, enabled):
+async def _ssdp(co, cmd, action):
     api, vin = co.api.api, co.car.vin
-    if co.backend == "ssdp":
-        api.pin = co.config_entry.data["remote_pin"]
-        channel = await api.get_remote_channel_id(vin)
-        cmd = preconditioning(enabled)
-        reply = await api.send_remote(vin, channel, cmd.body(vin, channel))
-        rid = reply.get("remoteActionId")
-        if not rid:
-            raise RemoteError("No SSDP action ID")
-        async with asyncio.timeout(120):
-            while True:
-                status = await api.get_remote(vin, channel, rid)
-                result = remote_result(status, cmd.action)
-                if result is True:
-                    return
-                if result is False:
-                    cause = status.get("failureCause")
-                    if not isinstance(cause, str) or not re.fullmatch(r"[a-zA-Z0-9_.: -]{1,120}", cause) or vin in cause:
-                        cause = "Unrecognized failure code"
-                    action = "start" if enabled else "stop"
-                    raise RemoteError(f"SSDP climate {action} failed (failureCause: {cause})")
-                await asyncio.sleep(4)
+    api.pin = co.config_entry.data["remote_pin"]
+    channel = await api.get_remote_channel_id(vin)
+    reply = await api.send_remote(vin, channel, cmd.body(vin, channel))
+    rid = reply.get("remoteActionId")
+    if not rid:
+        raise RemoteError("No SSDP action ID")
+    async with asyncio.timeout(120):
+        while True:
+            status = await api.get_remote(vin, channel, rid)
+            result = remote_result(status, cmd.action)
+            if result is True:
+                return
+            if result is False:
+                cause = status.get("failureCause")
+                if not isinstance(cause, str) or not re.fullmatch(r"[a-zA-Z0-9_.: -]{1,120}", cause) or vin in cause:
+                    cause = "Unrecognized failure code"
+                raise RemoteError(f"SSDP {action} failed (failureCause: {cause})")
+            await asyncio.sleep(4)
 
+
+async def command(co, enabled):
+    if co.backend == "ssdp":
+        action = "climate start" if enabled else "climate stop"
+        return await _ssdp(co, preconditioning(enabled), action)
     raw = await co.api.telemetry(co.car)
     air = (raw.get("preconditioning") or raw.get("preconditionning") or {}).get("airConditioning", {})
     params = {"asap": "activate" if enabled else "deactivate", "programs": programs(air)}
+    await _opel(co, params)
+
+
+async def wake_vehicle(co):
+    if co.backend == "ssdp":
+        return await _ssdp(co, wakeup(), "wake-up")
+    await _opel(co, {"action": "state"}, "VehCharge/state")
+
+
+async def _opel(co, params, *service):
+    api, vin = co.api.api, co.car.vin
     links = await psa(api, ASSOCIATIONS)
     ids = {x["customer"] for x in links if x.get("vehicle") == vin and x.get("customer")}
     if len(ids) != 1:
         raise RemoteError("No unique MyOpel customer for vehicle")
     access = await access_token(co)
-    await co.hass.async_add_executor_job(publish, vin, ids.pop(), access, params)
+    await co.hass.async_add_executor_job(publish, vin, ids.pop(), access, params, *service)

@@ -1383,6 +1383,11 @@
       "air_conditioning": {
         "name": "Air conditioning"
       }
+    },
+    "button": {
+      "wake_up": {
+        "name": "Wake up"
+      }
     }
   },
   "options": {

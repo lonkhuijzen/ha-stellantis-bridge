@@ -1,3 +1,4 @@
+import asyncio
 import json
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -16,6 +17,7 @@ PROGRAMS = [
 
 def coordinator(backend="psa"):
     co = MagicMock()
+    co.remote_lock = asyncio.Lock()
     co.backend = backend
     co.car.vin = "car"
     co.config_entry.data = {"remote_pin":"1234"}
