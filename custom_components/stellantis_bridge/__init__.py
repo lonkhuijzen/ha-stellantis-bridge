@@ -12,7 +12,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 import voluptuous as vol
 from homeassistant.helpers import config_validation as cv
-from .remote import RemoteError, set_climate_control_schedule
+from .remote import RemoteError, set_climate_control_schedule, set_vehicle_remote
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -259,6 +259,28 @@ async def async_setup(hass, config):
     hass.services.async_register(DOMAIN, "set_climate_control_schedule", write_schedule,
         schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
                            vol.Required("programs"): list}))
+    async def vehicle_remote(call):
+        entity = er.async_get(hass).async_get(call.data["entity_id"])
+        if entity is None or entity.platform != DOMAIN:
+            raise HomeAssistantError("Select a Stellantis vehicle entity")
+        entry = hass.config_entries.async_get_entry(entity.config_entry_id)
+        co = getattr(entry, "runtime_data", None)
+        if co is None or co.backend != "ssdp" or not co.config_entry.data.get("remote_pin") or not co.last_update_success:
+            raise HomeAssistantError("SSDP vehicle remote unavailable")
+        async with co.remote_lock:
+            try:
+                await set_vehicle_remote(co, call.service.removeprefix("set_"), call.data["enabled"])
+            except RemoteError as err:
+                raise HomeAssistantError(str(err)) from None
+            except Exception:
+                raise HomeAssistantError("Vehicle command failed or unconfirmed") from None
+            await co.async_refresh()
+            hass.loop.call_later(15, lambda: hass.async_create_task(co.async_request_refresh()))
+
+    for action in ("locking", "lights", "horn"):
+        hass.services.async_register(DOMAIN, "set_" + action, vehicle_remote,
+            schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
+                               vol.Required("enabled"): cv.boolean}))
     return True
 
 
