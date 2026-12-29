@@ -264,7 +264,7 @@ def normalize(backend, raw, *, correction=True, compass=False):
 
     climate = obj(car.get("preconditioning") or car.get("preconditionning"))
     air = obj(climate.get("airConditioning"))
-    read(air, "status", "preconditioning_status", "Preconditioning status", parent=climate)
+    read(air, "status", "climate_control_status", "Climate control status", parent=climate)
     if isinstance(air.get("programs"), list):
         programs = [
             {
@@ -275,7 +275,7 @@ def normalize(backend, raw, *, correction=True, compass=False):
             }
             for program in rows(air["programs"])
         ]
-        add("preconditioning_schedule", "Preconditioning schedule",
+        add("climate_control_schedule", "Climate control schedule",
             len(programs), {**stamp(climate, air), "programs": programs})
 
     legacy = {str(e.get("type")).lower(): e for e in rows(car.get("energy"))}
