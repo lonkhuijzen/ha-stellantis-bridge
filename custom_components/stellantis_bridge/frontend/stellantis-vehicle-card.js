@@ -1,7 +1,7 @@
 class StellantisVehicleCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this.open="";this.busy=false;}
   setConfig(c){if(!c.device)throw Error("Select a Stellantis vehicle");this.config=c;this.render();}
-  set hass(h){this._hass=h;if(!this.editing&&!this.busy)this.render();}
+  set hass(h){this._hass=h;if(this.open||this.editing||this.busy){if(this.mapCard)this.mapCard.hass=h;return;}this.render();}
   getCardSize(){return 7;}
   static getConfigElement(){return document.createElement("stellantis-vehicle-card-editor");}
   static getStubConfig(h){return {device:Object.values(h.entities||{}).find(e=>e.platform==="stellantis_bridge")?.device_id||""};}
