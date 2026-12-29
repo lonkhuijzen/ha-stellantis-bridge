@@ -3,6 +3,9 @@
 import asyncio
 import logging
 import re
+from pathlib import Path
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.frontend import add_extra_js_url
 from datetime import time, timedelta
 from dataclasses import asdict, replace
 
@@ -243,6 +246,11 @@ def _migrate_english_ids(hass, entry, vin, *, compass=False):
 
 
 async def async_setup(hass, config):
+    card_url = '/stellantis_bridge/stellantis-vehicle-card.js'
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(card_url, str(Path(__file__).parent / 'frontend' / 'stellantis-vehicle-card.js'), False)
+    ])
+    add_extra_js_url(hass, card_url)
     async def write_schedule(call):
         registry = er.async_get(hass)
         entity = registry.async_get(call.data["entity_id"])
