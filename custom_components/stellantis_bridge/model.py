@@ -265,29 +265,18 @@ def normalize(backend, raw, *, correction=True, compass=False):
     climate = obj(car.get("preconditioning") or car.get("preconditionning"))
     air = obj(climate.get("airConditioning"))
     read(air, "status", "preconditioning_status", "Preconditioning status", parent=climate)
-    for program in rows(air.get("programs")):
-        slot = program.get("slot")
-        if slot is None:
-            continue
-        days = obj(program.get("occurrence") or program.get("occurence")).get("day")
-        attrs = {
-            **stamp(climate, air, program),
-            "slot": slot,
-            "days": days,
-            "recurrence": program.get("recurrence"),
-        }
-        add(
-            f"preconditioning_program_{slot}_start",
-            f"Preconditioning program {slot} start",
-            _clock(program.get("start")),
-            attrs,
-        )
-        add(
-            f"preconditioning_program_{slot}_enabled",
-            f"Preconditioning program {slot} enabled",
-            program.get("enabled"),
-            attrs,
-        )
+    if isinstance(air.get("programs"), list):
+        programs = [
+            {
+                "slot": program.get("slot"),
+                "enabled": program.get("enabled"),
+                "start": _clock(program.get("start")),
+                "days": obj(program.get("occurrence") or program.get("occurence")).get("day"),
+            }
+            for program in rows(air["programs"])
+        ]
+        add("preconditioning_schedule", "Preconditioning schedule",
+            len(programs), {**stamp(climate, air), "programs": programs})
 
     legacy = {str(e.get("type")).lower(): e for e in rows(car.get("energy"))}
     current = {str(e.get("type")).lower(): e for e in rows(car.get("energies"))}
