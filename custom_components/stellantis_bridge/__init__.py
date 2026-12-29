@@ -145,6 +145,9 @@ def _remove_legacy_entities(hass, entry, vin):
         if entity.platform != DOMAIN or not entity.unique_id.startswith(prefix):
             continue
         key = entity.unique_id[len(prefix):]
+        if entity.entity_id.startswith("button.") and key in ("lock_doors", "unlock_doors", "lights_on", "lights_off", "horn_on", "horn_off"):
+            registry.async_remove(entity.entity_id)
+            continue
         if key in ("charging_rate", "charging_speed") and entity.entity_id.startswith("sensor."):
             target = prefix + "charging_speed"
             changes = {}
