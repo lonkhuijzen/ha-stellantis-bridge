@@ -224,7 +224,9 @@ Een starttijd op zichzelf bewijst geen actief programma.
 
 ## Dankwoord
 
-Dank aan de ontwikkelaars en bijdragers van py-stellantis-ssdp, homeassistant-stellantis-vehicles en hass-uconnect. Jullie werk aan de communicatie met Stellantis en de integratie met Home Assistant heeft de ontwikkeling van Stellantis Bridge mogelijk gemaakt.
+Dank aan [@blind-oracle](https://github.com/blind-oracle) voor het ontwikkelen en onderhouden van py-stellantis-ssdp en hass-uconnect, en aan [@andreadegiovine](https://github.com/andreadegiovine) voor homeassistant-stellantis-vehicles.
+
+Ook dank aan iedereen die aan deze drie projecten bijdraagt. Jullie werk heeft de ontwikkeling van Stellantis Bridge mogelijk gemaakt.
 
 ## Broncode en tests
 
