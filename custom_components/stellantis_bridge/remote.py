@@ -384,3 +384,29 @@ async def set_climate_control_schedule(co, items):
         await _opel(co, {"asap": asap, "programs": requested})
     else:
         raise RemoteError("Unsupported climate backend")
+
+
+class VehicleRemoteCommand:
+    def __init__(self, action, state, component=None):
+        self.action = action
+        self.state = state
+        self.component = component
+
+    def body(self, vin, channel):
+        data = {"state": self.state}
+        if self.component is not None:
+            data["component"] = self.component
+        return {"label": self.action, "action": {self.action: data}}
+
+
+async def set_vehicle_remote(co, action, enabled):
+    """Send an explicit SSDP vehicle command."""
+    if co.backend != "ssdp":
+        raise RemoteError("Unsupported remote backend")
+    if action == "locking":
+        cmd = VehicleRemoteCommand(action, "Locked" if enabled else "Unlocked", "Door")
+    elif action in ("lights", "horn"):
+        cmd = VehicleRemoteCommand(action, "Activated" if enabled else "Unactivated")
+    else:
+        raise RemoteError("Unsupported vehicle command")
+    await _ssdp(co, cmd, action)
