@@ -175,6 +175,8 @@ def _remove_legacy_entities(hass, entry, vin):
 
 # Migrate by the original measurement, not by the misleading API field name.
 _SENSOR_RENAMES = {
+    "preconditioning_status": "climate_control_status",
+    "preconditioning_schedule": "climate_control_schedule",
     "charging_schedule_start": "charging_delayed_time",
     "service_battery_voltage": "12v_battery_level",
     "service_battery_residual": "12v_battery_voltage",
