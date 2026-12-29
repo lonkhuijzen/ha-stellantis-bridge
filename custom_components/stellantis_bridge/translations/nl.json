@@ -106,7 +106,7 @@
           "Hybrid": "Hybride",
           "Thermic": "Verbrandingsmotor",
           "Fuel": "Brandstof",
-          "PHEV": "Plug-inhybride",
+          "PHEV": "Plug-in hybride",
           "BEV": "Volledig elektrisch",
           "Unknown": "Onbekend",
           "NotAvailable": "Niet beschikbaar"
@@ -969,7 +969,7 @@
           "Hybrid": "Hybride",
           "Thermic": "Verbrandingsmotor",
           "Fuel": "Brandstof",
-          "PHEV": "Plug-inhybride",
+          "PHEV": "Plug-in hybride",
           "BEV": "Volledig elektrisch",
           "Unknown": "Onbekend",
           "NotAvailable": "Niet beschikbaar"
