@@ -167,6 +167,7 @@ def _remove_legacy_entities(hass, entry, vin):
             key in _LEGACY_KEYS
             or key.startswith("tyre_")
             or re.fullmatch(r"program_\d+_(start|enabled)", key)
+            or re.fullmatch(r"preconditioning_program_\d+_(start|enabled)", key)
             or (key.startswith(("door_", "window_")) and not key.endswith("_status"))
         ):
             registry.async_remove(entity.entity_id)
