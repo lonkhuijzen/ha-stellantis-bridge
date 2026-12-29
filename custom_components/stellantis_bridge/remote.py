@@ -307,3 +307,52 @@ async def set_charging_time(co, value):
         raise RemoteError("Cannot determine current MyOpel charging status")
     await _opel(co, {"program": {"hour": hour, "minute": minute}, "type": mode},
                 "VehCharge")
+
+
+class ClimateScheduleCommand:
+    action = "scheduling"
+
+    def __init__(self, items):
+        self.items = items
+
+    def body(self, vin, channel):
+        return {"label": "scheduling", "action": {"preconditioning": {
+            "airConditioning": {"programs": self.items}}}}
+
+
+async def set_climate_control_schedule(co, items):
+    """Write a complete normalized schedule without changing immediate climate."""
+    field = co.data.fields.get("climate_control_schedule")
+    current = field.attributes.get("programs") if field else None
+    if not isinstance(current, list) or not isinstance(items, list):
+        raise RemoteError("No complete climate schedule")
+    seen = set()
+    converted = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise RemoteError("Invalid climate program")
+        slot, enabled, start, days = (item.get(k) for k in ("slot", "enabled", "start", "days"))
+        if (type(slot) is not int or slot in seen or not isinstance(enabled, bool)
+                or not isinstance(start, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", start)
+                or not isinstance(days, list) or any(d not in DAYS for d in days)
+                or len(set(days)) != len(days) or (enabled and not days)):
+            raise RemoteError("Invalid climate program")
+        seen.add(slot)
+        h, m = map(int, start.split(":"))
+        duration = "PT" + ((f"{h}H" if h else "") + (f"{m}M" if m else "") or "0S")
+        converted.append({"slot": slot, "enabled": enabled, "start": duration,
+                          "occurrence": {"day": days}})
+    if seen != {p["slot"] for p in current}:
+        raise RemoteError("All existing climate slots must be supplied")
+    if items == current:
+        return
+    if co.backend == "ssdp":
+        await _ssdp(co, ClimateScheduleCommand(converted), "climate schedule")
+    elif co.backend == "psa":
+        for item in converted:
+            item["recurrence"] = "Daily"
+            if item["start"] == "PT0S":
+                item["start"] = "PT0H0M"
+        await _opel(co, {"programs": programs({"programs": converted})})
+    else:
+        raise RemoteError("Unsupported climate backend")
