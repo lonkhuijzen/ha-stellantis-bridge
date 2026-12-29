@@ -13,7 +13,7 @@ import aiohttp
 import paho.mqtt.client as mqtt
 from stellantis_ssdp import JEEP_EU
 from stellantis_ssdp.inwebo import SoftToken, SoftTokenState
-from stellantis_ssdp.remote import preconditioning, remote_result, wakeup
+from stellantis_ssdp.remote import charge_now, preconditioning, remote_result, wakeup
 
 from .stellantis_psa.profiles import MYOPEL_NL
 
@@ -245,3 +245,37 @@ async def _opel(co, params, *service):
         raise RemoteError("No unique MyOpel customer for vehicle")
     access = await access_token(co)
     await co.hass.async_add_executor_job(publish, vin, ids.pop(), access, params, *service)
+
+
+async def set_charging(co, enabled):
+    """Select immediate or deferred charging without choosing a new start time."""
+    if co.backend == "ssdp":
+        action = "charge start" if enabled else "charge defer"
+        return await _ssdp(co, charge_now(enabled), action)
+
+    from .model import obj, rows
+
+    raw = await co.api.telemetry(co.car)
+    times = set()
+    for source in ("energy", "energies"):
+        for item in rows(raw.get(source)):
+            if str(item.get("type")).lower() != "electric":
+                continue
+            electric = obj(obj(item.get("extension")).get("electric"))
+            for parent in (item, electric):
+                value = obj(parent.get("charging")).get("nextDelayedTime")
+                if value is None:
+                    continue
+                match = re.fullmatch(r"PT(?=\d)(?:(\d{1,2})H)?(?:(\d{1,2})M)?(?:0S)?", str(value))
+                if not match:
+                    raise RemoteError("No valid MyOpel delayed start time")
+                times.add(tuple(map(int, match.groups("0"))))
+    if len(times) != 1:
+        raise RemoteError("No unambiguous MyOpel delayed start time")
+    hour, minute = times.pop()
+    if hour > 23 or minute > 59:
+        raise RemoteError("No valid MyOpel delayed start time")
+    await _opel(co, {
+        "program": {"hour": hour, "minute": minute},
+        "type": "immediate" if enabled else "delayed",
+    }, "VehCharge")

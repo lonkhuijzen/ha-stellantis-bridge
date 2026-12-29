@@ -1,4 +1,18 @@
-# Stellantis Bridge 0.3.2
+# Stellantis Bridge 0.3.3
+
+## Laden
+
+De schakelaar **Laden** (Engels **Charging**, ID eindigt op `_charging`)
+gebruikt de bestaande autorisatie per voertuig. De stand volgt de laatst
+ontvangen laadstatus. Alleen `InProgress` en `Charging` geven aan dat de auto laadt.
+
+**Aan** vraagt direct laden aan. **Uit** schakelt de Jeep naar
+`immediate: false` en de Opel naar `delayed`. De Opel krijgt het bestaande
+starttijdstip uit de actuele telemetrie mee. Ontbreekt dit tijdstip of is het
+ongeldig, dan stuurt de Bridge geen Opel-laadcommando. De Jeep ontvangt geen
+nieuwe starttijd. Laden kan automatisch hervatten. De schakelaar geeft geen
+permanente laadblokkering en bedient de laadpaal niet.
+
 
 ## Voertuig wekken
 

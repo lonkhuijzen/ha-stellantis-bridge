@@ -1382,6 +1382,9 @@
       },
       "air_conditioning": {
         "name": "Air conditioning"
+      },
+      "charging": {
+        "name": "Charging"
       }
     },
     "button": {

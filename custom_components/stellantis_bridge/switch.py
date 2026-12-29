@@ -1,8 +1,8 @@
-"""Climate control and battery correction."""
+"""Climate, charging and battery correction."""
 from contextlib import suppress
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from .remote import command, RemoteError
+from .remote import command, RemoteError, set_charging
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
@@ -11,7 +11,7 @@ from .const import BATTERY_CORRECTION, DOMAIN
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([AirConditioning(entry.runtime_data)])
+    async_add_entities([AirConditioning(entry.runtime_data), Charging(entry.runtime_data)])
     if entry.data["backend"] == "psa":
         async_add_entities([BatteryCorrection(entry.runtime_data)])
 
@@ -45,50 +45,38 @@ class BatteryCorrection(SwitchEntity):
         self.async_write_ha_state()
 
 
-class AirConditioning(CoordinatorEntity, SwitchEntity):
+class RemoteSwitch(CoordinatorEntity, SwitchEntity):
     _attr_has_entity_name = True
-    _attr_translation_key = "air_conditioning"
-    _attr_icon = "mdi:air-conditioner"
 
     def __init__(self, coordinator):
         super().__init__(coordinator)
         vin = coordinator.car.vin
-        self._attr_unique_id = f"{vin}_air_conditioning"
+        self._attr_unique_id = f"{vin}_{self._attr_translation_key}"
         self._attr_device_info = {"identifiers": {(DOMAIN, vin)}}
         self._lock = coordinator.remote_lock
 
     @property
     def suggested_object_id(self):
-        return "air_conditioning"
+        return self._attr_translation_key
 
     @property
     def available(self):
         return super().available and bool(self.coordinator.config_entry.data.get("remote_pin"))
 
-    @property
-    def is_on(self):
-        field = self.coordinator.data.fields.get("preconditioning_status")
-        value = str(field.value).lower() if field else ""
-        if value in ("enabled", "active", "inprogress", "running", "activated"):
-            return True
-        if value in ("disabled", "inactive", "stopped", "finished", "scheduled", "deactivated"):
-            return False
-        return None
-
     async def _set(self, enabled):
         if not self.available or self._lock.locked():
-            raise HomeAssistantError("Air conditioning unavailable or busy")
+            raise HomeAssistantError(f"{self._label} unavailable or busy")
         async with self._lock:
             try:
-                await command(self.coordinator, enabled)
+                await self._send(self.coordinator, enabled)
             except RemoteError as err:
-                if self.coordinator.backend == "ssdp":
+                if self.coordinator.backend == "ssdp" or self._attr_translation_key == "charging":
                     # Preserve the command error if telemetry is also unavailable.
                     with suppress(Exception):
                         await self.coordinator.async_refresh()
                 raise HomeAssistantError(str(err)) from None
             except Exception:
-                raise HomeAssistantError("Climate command failed or unconfirmed") from None
+                raise HomeAssistantError(f"{self._label} command failed or unconfirmed") from None
             await self.coordinator.async_refresh()
             if self.is_on is not enabled:
                 self.async_on_remove(self.hass.loop.call_later(
@@ -100,3 +88,39 @@ class AirConditioning(CoordinatorEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs):
         await self._set(False)
+
+
+class AirConditioning(RemoteSwitch):
+    _attr_translation_key = "air_conditioning"
+    _attr_icon = "mdi:air-conditioner"
+    _label = "Climate"
+    _send = staticmethod(command)
+
+    @property
+    def is_on(self):
+        field = self.coordinator.data.fields.get("preconditioning_status")
+        value = str(field.value).lower() if field else ""
+        if value in ("enabled", "active", "inprogress", "running", "activated"):
+            return True
+        if value in ("disabled", "inactive", "stopped", "finished", "scheduled", "deactivated"):
+            return False
+        return None
+
+
+class Charging(RemoteSwitch):
+    _attr_translation_key = "charging"
+    _attr_icon = "mdi:ev-station"
+    _label = "Charging"
+    _send = staticmethod(set_charging)
+
+    @property
+    def is_on(self):
+        field = self.coordinator.data.fields.get("charging_status")
+        status = str(field.value).lower() if field else ""
+        if status in {"inprogress", "charging"}:
+            return True
+        if status in {"finished", "disconnected", "connected", "stopped", "paused",
+                      "pending", "waiting", "delayed", "deferred", "scheduled",
+                      "failure", "error", "notcharging", "completed", "interrupted"}:
+            return False
+        return None
