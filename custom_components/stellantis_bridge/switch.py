@@ -117,6 +117,11 @@ class Charging(RemoteSwitch):
     _send = staticmethod(set_charging)
 
     @property
+    def extra_state_attributes(self):
+        field = self.coordinator.data.fields.get("charging_delayed_time")
+        return {"delayed_charging_start": field.value if field else None}
+
+    @property
     def is_on(self):
         field = self.coordinator.data.fields.get("charging_status")
         status = str(field.value).lower() if field else ""
