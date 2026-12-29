@@ -280,9 +280,6 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "charging_schedule_start": {
-        "name": "Start laadschema"
-      },
       "charging_schedule_enabled": {
         "name": "Laadschema ingeschakeld"
       },
@@ -1154,9 +1151,6 @@
       },
       "charging_settings_mode": {
         "name": "Ingestelde laadmodus"
-      },
-      "charging_schedule_start": {
-        "name": "Start laadschema"
       },
       "charging_schedule_enabled": {
         "name": "Laadschema ingeschakeld"

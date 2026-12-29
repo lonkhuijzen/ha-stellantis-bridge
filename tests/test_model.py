@@ -79,7 +79,8 @@ def test_ssdp():
     assert snap.raw is raw
     f = snap.fields
     assert f["preconditioning_program_1_start"].value == "07:15"
-    assert f["charging_schedule_start"].value == "00:00"
+    assert "charging_schedule_start" not in f
+    assert f["charging_delayed_time"].value == "00:00"
     assert f["charging_remaining_time"].value == 130
     assert f["charging_remaining_time"].unit == "min"
     assert f["charging_remaining_time"].device_class == "duration"
@@ -239,3 +240,14 @@ def test_ssdp_acceleration(value):
     field = normalize("ssdp", raw).fields["acceleration"]
     assert field.value == value
     assert field.unit == "m/s²"
+
+
+def test_normalized_delayed_charge_time():
+    charging = {"schedule": {"unitary": {"start": "PT23H30M", "enabled": True}},
+                "nextDelayedTime": "PT8H15M"}
+    car = {"energy": [{"type": "Electric", "charging": charging}]}
+    for backend, raw, expected in (("ssdp", {"vehicle": car}, "23:30"), ("psa", car, "08:15")):
+        fields = normalize(backend, raw).fields
+        assert fields["charging_delayed_time"].value == expected
+        assert "charging_schedule_start" not in fields
+        assert fields["charging_schedule_enabled"].value is True

@@ -23,6 +23,7 @@ async def test_english_ids(tmp_path):
     hass.config_entries.async_get_entry.return_value = entry
     device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, "car")}, name="Opel Corsa")
     renamed = {'service_battery_voltage': '12v_battery_level', 'service_battery_residual': '12v_battery_voltage', 'battery_state_of_charge': 'high_voltage_battery_state_of_charge', 'battery_capacity': 'high_voltage_battery_capacity', 'battery_residual_energy': 'high_voltage_battery_residual_energy', 'battery_health_capacity': 'high_voltage_battery_health_capacity', 'battery_health_resistance': 'high_voltage_battery_health_resistance', 'battery_temperature': 'high_voltage_battery_temperature'}
+    renamed["charging_schedule_start"] = "charging_delayed_time"
     cases = [('sensor', old, old) for old in renamed] + [
         ("sensor", "odometer", "kilometerstand"),
         ("binary_sensor", "charging_cable", "laadkabel"),

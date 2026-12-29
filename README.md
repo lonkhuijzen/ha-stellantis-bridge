@@ -1,4 +1,11 @@
-# Stellantis Bridge 0.3.4
+# Stellantis Bridge 0.3.5
+
+Beide voertuigen tonen de sensor **Tijdstip uitgesteld laden**.
+De Jeep gebruikt `schedule.unitary.start` en de Opel `nextDelayedTime`.
+Bij het laden van de integratie wordt de bestaande sensor met achtervoegsel
+`_charging_schedule_start` gemigreerd naar `_charging_delayed_time`.
+Pas eventuele verwijzingen naar de oude sensor-ID in YAML en dashboards aan.
+De instelbare tijdentiteit behoudt haar eigen ID.
 
 ## Starttijd uitgesteld laden
 

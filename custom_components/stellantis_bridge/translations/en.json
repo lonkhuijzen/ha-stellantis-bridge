@@ -280,9 +280,6 @@
           "NotAvailable": "Not available"
         }
       },
-      "charging_schedule_start": {
-        "name": "Charging schedule start"
-      },
       "charging_schedule_enabled": {
         "name": "Charging schedule enabled"
       },
@@ -1154,9 +1151,6 @@
       },
       "charging_settings_mode": {
         "name": "Configured charging mode"
-      },
-      "charging_schedule_start": {
-        "name": "Charging schedule start"
       },
       "charging_schedule_enabled": {
         "name": "Charging schedule enabled"

@@ -37,8 +37,7 @@ class ChargingStart(CoordinatorEntity, TimeEntity):
 
     @property
     def native_value(self):
-        key = "charging_schedule_start" if self.coordinator.backend == "ssdp" else "charging_delayed_time"
-        field = self.coordinator.data.fields.get(key)
+        field = self.coordinator.data.fields.get("charging_delayed_time")
         try:
             return time.fromisoformat(field.value) if field else None
         except (ValueError, TypeError):

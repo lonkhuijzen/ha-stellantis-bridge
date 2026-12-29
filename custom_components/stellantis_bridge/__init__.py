@@ -166,7 +166,8 @@ def _remove_legacy_entities(hass, entry, vin):
 
 
 # Migrate by the original measurement, not by the misleading API field name.
-_BATTERY_KEYS = {
+_SENSOR_RENAMES = {
+    "charging_schedule_start": "charging_delayed_time",
     "service_battery_voltage": "12v_battery_level",
     "service_battery_residual": "12v_battery_voltage",
     "battery_state_of_charge": "high_voltage_battery_state_of_charge",
@@ -187,8 +188,8 @@ def _migrate_english_ids(hass, entry, vin):
             continue
         key = item.unique_id[len(prefix):]
         changes = {}
-        if item.domain == "sensor" and key in _BATTERY_KEYS:
-            key = _BATTERY_KEYS[key]
+        if item.domain == "sensor" and key in _SENSOR_RENAMES:
+            key = _SENSOR_RENAMES[key]
             target = prefix + key
             existing = registry.async_get_entity_id("sensor", DOMAIN, target)
             if existing:

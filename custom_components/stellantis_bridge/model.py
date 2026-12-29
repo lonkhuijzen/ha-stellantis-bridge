@@ -319,8 +319,6 @@ def normalize(backend, raw, *, correction=True):
                 dc="plug" if attr == "plugged" else None,
                 parent=energy,
             )
-        add("charging_delayed_time", "Delayed charging time",
-            _clock(charging.get("nextDelayedTime")), stamp(energy, charging))
         seconds = _seconds(charging.get("remainingTime"))
         if seconds is not None:
             add("charging_remaining_time", "Remaining charging time",
@@ -335,8 +333,15 @@ def normalize(backend, raw, *, correction=True):
             read(settings, attr, key, name, parent=energy)
         schedule = charging.get("schedule")
         unitary = obj(obj(schedule).get("unitary"))
-        add("charging_schedule_start", "Charging schedule start",
-            _clock(unitary.get("start")), stamp(energy, unitary))
+        # Both backends expose the deferred start under the same entity key.
+        scheduled = unitary.get("start")
+        delayed = charging.get("nextDelayedTime")
+        use_schedule = scheduled not in (None, "") and (
+            backend == "ssdp" or delayed in (None, "")
+        )
+        add("charging_delayed_time", "Delayed charging time",
+            _clock(scheduled if use_schedule else delayed),
+            stamp(energy, unitary if use_schedule else charging))
         read(
             unitary, "enabled", "charging_schedule_enabled", "Charging schedule enabled", parent=energy
         )
