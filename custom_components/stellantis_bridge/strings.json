@@ -164,8 +164,11 @@
       "distance_to_service": {
         "name": "Distance to service"
       },
-      "preconditioning_status": {
-        "name": "Preconditioning status",
+      "climate_control_schedule": {
+        "name": "Climate control schedule"
+      },
+      "climate_control_status": {
+        "name": "Climate control status",
         "state": {
           "Active": "Active",
           "Inactive": "Inactive",
@@ -1121,8 +1124,8 @@
       "distance_to_service": {
         "name": "Distance to service"
       },
-      "preconditioning_status": {
-        "name": "Preconditioning status"
+      "climate_control_status": {
+        "name": "Climate control status"
       },
       "high_voltage_battery_capacity": {
         "name": "High-voltage battery capacity"
