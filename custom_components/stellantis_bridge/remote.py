@@ -211,11 +211,16 @@ async def command(co, enabled):
             raise RemoteError("No SSDP action ID")
         async with asyncio.timeout(120):
             while True:
-                result = remote_result(await api.get_remote(vin, channel, rid), cmd.action)
+                status = await api.get_remote(vin, channel, rid)
+                result = remote_result(status, cmd.action)
                 if result is True:
                     return
                 if result is False:
-                    raise RemoteError("SSDP command failed")
+                    cause = status.get("failureCause")
+                    if not isinstance(cause, str) or not re.fullmatch(r"[a-zA-Z0-9_.: -]{1,120}", cause) or vin in cause:
+                        cause = "Unrecognized failure code"
+                    action = "start" if enabled else "stop"
+                    raise RemoteError(f"SSDP climate {action} failed (failureCause: {cause})")
                 await asyncio.sleep(4)
 
     raw = await co.api.telemetry(co.car)

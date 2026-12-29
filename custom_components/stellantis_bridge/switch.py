@@ -1,5 +1,6 @@
 """Climate control and battery correction."""
 import asyncio
+from contextlib import suppress
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .remote import command, RemoteError
@@ -82,6 +83,10 @@ class AirConditioning(CoordinatorEntity, SwitchEntity):
             try:
                 await command(self.coordinator, enabled)
             except RemoteError as err:
+                if self.coordinator.backend == "ssdp":
+                    # Preserve the command error if telemetry is also unavailable.
+                    with suppress(Exception):
+                        await self.coordinator.async_refresh()
                 raise HomeAssistantError(str(err)) from None
             except Exception:
                 raise HomeAssistantError("Climate command failed or unconfirmed") from None

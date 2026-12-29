@@ -1,4 +1,8 @@
-# Stellantis Bridge 0.3.0
+# Stellantis Bridge 0.3.1
+
+Bij een geweigerde Jeep-klimaatopdracht toont Home Assistant de actie en de
+SSDP-foutcode uit `failureCause`. De Bridge ververst de telemetrie zonder
+de opdracht opnieuw te versturen.
 
 De platformsensor toont voor MyOpel de gebruikte API-koppeling (PSA) en voor Jeep het veld `sdp` uit SPACE.
 

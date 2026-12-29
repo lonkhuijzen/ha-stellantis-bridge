@@ -138,3 +138,25 @@ async def test_options_sms(backend):
         result=await flow.async_step_verify({"pin":"0000","sms_code":"0123"})
         assert result["data"]==entry.options
         enroll.assert_awaited_once_with(co,"0000","0123")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize("refresh_fails", [True, False])
+async def test_ssdp_rejected(enabled, refresh_fails):
+    co = coordinator("ssdp")
+    api = co.api.api
+    api.get_remote_channel_id = AsyncMock(return_value="channel")
+    api.send_remote = AsyncMock(return_value={"remoteActionId": "id"})
+    api.get_remote = AsyncMock(return_value={
+        "status": "Failed", "failureCause": "ExampleRejection", "vin": "private",
+    })
+    if refresh_fails:
+        co.async_refresh.side_effect = TimeoutError()
+    switch = AirConditioning(co)
+    action = "start" if enabled else "stop"
+    with pytest.raises(HomeAssistantError, match=f"{action} failed .*failureCause: ExampleRejection") as err:
+        await (switch.async_turn_on() if enabled else switch.async_turn_off())
+    assert "private" not in str(err.value)
+    co.async_refresh.assert_awaited_once()
+    api.send_remote.assert_awaited_once()
