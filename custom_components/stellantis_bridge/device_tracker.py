@@ -8,6 +8,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 
 class CarTracker(CarEntity, TrackerEntity):
+    _attr_icon = "mdi:car"
+
     @property
     def latitude(self):
         return self.field.value[0] if self.field else None
