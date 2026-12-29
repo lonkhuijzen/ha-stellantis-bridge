@@ -3,7 +3,7 @@
 import asyncio
 import logging
 import re
-from datetime import timedelta
+from datetime import time, timedelta
 from dataclasses import asdict, replace
 
 from attr import evolve
@@ -12,7 +12,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 import voluptuous as vol
 from homeassistant.helpers import config_validation as cv
-from .remote import RemoteError, set_climate_control_schedule, set_vehicle_remote
+from .remote import RemoteError, set_climate_control_schedule, set_vehicle_remote, set_charging_time
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -25,7 +25,7 @@ from .model import (
     Field, canonical_value, is_compass, normalize,
 )
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME, Platform.LOCK)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.LOCK)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):
@@ -145,6 +145,9 @@ def _remove_legacy_entities(hass, entry, vin):
         if entity.platform != DOMAIN or not entity.unique_id.startswith(prefix):
             continue
         key = entity.unique_id[len(prefix):]
+        if entity.entity_id.startswith("time.") and key == "delayed_charging_start":
+            registry.async_remove(entity.entity_id)
+            continue
         if entity.entity_id.startswith("button.") and key in ("lock_doors", "unlock_doors", "lights_on", "lights_off", "horn_on", "horn_off"):
             registry.async_remove(entity.entity_id)
             continue
@@ -262,6 +265,34 @@ async def async_setup(hass, config):
     hass.services.async_register(DOMAIN, "set_climate_control_schedule", write_schedule,
         schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
                            vol.Required("programs"): list}))
+    async def write_charging_time(call):
+        entity = er.async_get(hass).async_get(call.data["entity_id"])
+        if entity is None or entity.platform != DOMAIN or not entity.entity_id.startswith("switch.") or entity.translation_key != "charging":
+            raise HomeAssistantError("Select a Stellantis charging switch")
+        entry = hass.config_entries.async_get_entry(entity.config_entry_id)
+        co = getattr(entry, "runtime_data", None)
+        if co is None or not co.config_entry.data.get("remote_pin") or not co.last_update_success:
+            raise HomeAssistantError("Vehicle remote unavailable")
+        try:
+            value = time.fromisoformat(call.data["start"])
+            if value.second or value.microsecond or value.tzinfo is not None:
+                raise ValueError
+        except ValueError:
+            raise HomeAssistantError("Use a vehicle clock time in whole minutes") from None
+        async with co.remote_lock:
+            try:
+                await set_charging_time(co, value)
+            except RemoteError as err:
+                raise HomeAssistantError(str(err)) from None
+            except Exception:
+                raise HomeAssistantError("Charging time change unconfirmed") from None
+            await co.async_refresh()
+            hass.loop.call_later(15, lambda: hass.async_create_task(co.async_request_refresh()))
+
+    hass.services.async_register(DOMAIN, "set_delayed_charging_start", write_charging_time,
+        schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
+                           vol.Required("start"): cv.string}))
+
     async def vehicle_remote(call):
         entity = er.async_get(hass).async_get(call.data["entity_id"])
         if entity is None or entity.platform != DOMAIN:
