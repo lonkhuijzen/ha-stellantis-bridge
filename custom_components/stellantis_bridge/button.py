@@ -13,9 +13,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     co = entry.runtime_data
     entities = [WakeUp(co)]
     if co.backend == "ssdp":
-        entities.extend(RemoteButton(co, action, enabled)
-                        for action in ("lights", "horn")
-                        for enabled in (True,))
+        entities.extend(RemoteButton(co, action)
+                        for action in ("lights", "horn"))
     async_add_entities(entities)
 
 
@@ -70,15 +69,14 @@ class WakeUp(CoordinatorEntity, ButtonEntity):
 class RemoteButton(WakeUp):
     _attr_translation_key = None
 
-    def __init__(self, coordinator, action, enabled):
+    def __init__(self, coordinator, action):
         super().__init__(coordinator)
         self.action = action
-        self.enabled = enabled
         key = action
         self.key = key
         self._attr_unique_id = f"{coordinator.car.vin}_{key}"
         self._attr_name = key.replace("_", " ").capitalize()
-        self._attr_icon = {"locking": "mdi:lock" if enabled else "mdi:lock-open", "lights": "mdi:car-light-high", "horn": "mdi:bullhorn"}[action]
+        self._attr_icon = {"lights": "mdi:car-light-high", "horn": "mdi:bullhorn"}[action]
 
     @property
     def suggested_object_id(self):
@@ -90,7 +88,7 @@ class RemoteButton(WakeUp):
             raise HomeAssistantError("Vehicle remote unavailable or busy")
         async with co.remote_lock:
             try:
-                await set_vehicle_remote(co, self.action, self.enabled)
+                await set_vehicle_remote(co, self.action, True)
             except RemoteError as err:
                 raise HomeAssistantError(str(err)) from None
             except Exception:
