@@ -185,8 +185,8 @@
       "high_voltage_battery_residual_energy": {
         "name": "High-voltage battery residual energy"
       },
-      "high_voltage_battery_health_capacity": {
-        "name": "High-voltage battery health capacity"
+      "high_voltage_battery_capacity_retention": {
+        "name": "High-voltage battery capacity retention"
       },
       "high_voltage_battery_health_resistance": {
         "name": "High-voltage battery health resistance"
@@ -334,7 +334,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "door_driver_status": {
+      "driver_door_status": {
         "name": "Driver door status",
         "state": {
           "Closed": "Closed",
@@ -377,7 +377,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "door_passenger_status": {
+      "passenger_door_status": {
         "name": "Passenger door status",
         "state": {
           "Closed": "Closed",
@@ -420,7 +420,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "door_rear_left_status": {
+      "rear_left_door_status": {
         "name": "Rear left door status",
         "state": {
           "Closed": "Closed",
@@ -463,7 +463,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "door_rear_right_status": {
+      "rear_right_door_status": {
         "name": "Rear right door status",
         "state": {
           "Closed": "Closed",
@@ -592,8 +592,8 @@
           "NotAvailable": "Not available"
         }
       },
-      "door_hood_door_status": {
-        "name": "Hood door status",
+      "hood_status": {
+        "name": "Hood status",
         "state": {
           "Closed": "Closed",
           "Open": "Open",
@@ -1037,7 +1037,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "window_rear_window_status": {
+      "rear_window_status": {
         "name": "Rear window status",
         "state": {
           "Closed": "Closed",
@@ -1051,7 +1051,7 @@
           "NotAvailable": "Not available"
         }
       },
-      "jeep_tailgate_status": {
+      "tailgate_status": {
         "name": "Tailgate status",
         "state": {
           "Closed": "Closed",
@@ -1130,8 +1130,8 @@
       "high_voltage_battery_residual_energy": {
         "name": "High-voltage battery residual energy"
       },
-      "high_voltage_battery_health_capacity": {
-        "name": "High-voltage battery health capacity"
+      "high_voltage_battery_capacity_retention": {
+        "name": "High-voltage battery capacity retention"
       },
       "high_voltage_battery_health_resistance": {
         "name": "High-voltage battery health resistance"
@@ -1190,7 +1190,7 @@
       "window_lock_status": {
         "name": "Window lock status"
       },
-      "door_driver_status": {
+      "driver_door_status": {
         "name": "Driver door status"
       },
       "window_driver_status": {
@@ -1199,7 +1199,7 @@
       "tire_driver_status": {
         "name": "Driver tire status"
       },
-      "door_passenger_status": {
+      "passenger_door_status": {
         "name": "Passenger door status"
       },
       "window_passenger_status": {
@@ -1208,7 +1208,7 @@
       "tire_passenger_status": {
         "name": "Passenger tire status"
       },
-      "door_rear_left_status": {
+      "rear_left_door_status": {
         "name": "Rear left door status"
       },
       "window_rear_left_status": {
@@ -1217,7 +1217,7 @@
       "tire_rear_left_status": {
         "name": "Rear left tire status"
       },
-      "door_rear_right_status": {
+      "rear_right_door_status": {
         "name": "Rear right door status"
       },
       "window_rear_right_status": {
@@ -1244,8 +1244,8 @@
       "tire_front_right_status": {
         "name": "Front right tire status"
       },
-      "door_hood_door_status": {
-        "name": "Hood door status"
+      "hood_status": {
+        "name": "Hood status"
       },
       "window_hood_door_status": {
         "name": "Hood window status"
@@ -1388,8 +1388,8 @@
       "high_voltage_battery_correction": {
         "name": "High-voltage battery correction (×1.343)"
       },
-      "air_conditioning": {
-        "name": "Air conditioning"
+      "climate_control": {
+        "name": "Climate control"
       },
       "charging": {
         "name": "Charging"
@@ -1409,21 +1409,21 @@
   "options": {
     "step": {
       "init": {
-        "title": "Air conditioning",
+        "title": "Climate control",
         "description": "SMS registers a new authenticator. Home Assistant stores your PIN and tokens locally for remote control. Protect access to your configuration and backups.",
         "data": {
           "method": "Authorization method"
         }
       },
       "verify": {
-        "title": "Air conditioning",
+        "title": "Climate control",
         "data": {
           "pin": "Vehicle app PIN",
           "sms_code": "SMS code"
         }
       },
       "existing": {
-        "title": "Air conditioning",
+        "title": "Climate control",
         "description": "Copy opel_otp.json into the Home Assistant configuration directory. After import retire the original authenticator in your scripts and remove the copied file.",
         "data": {
           "pin": "Vehicle app PIN"

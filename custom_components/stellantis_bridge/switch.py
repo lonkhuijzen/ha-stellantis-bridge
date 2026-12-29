@@ -2,6 +2,7 @@
 from contextlib import suppress
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from .model import CLIMATE_CONTROL
 from .remote import command, RemoteError, set_charging
 
 from homeassistant.components.switch import SwitchEntity
@@ -51,13 +52,13 @@ class RemoteSwitch(CoordinatorEntity, SwitchEntity):
     def __init__(self, coordinator):
         super().__init__(coordinator)
         vin = coordinator.car.vin
-        self._attr_unique_id = f"{vin}_{self._attr_translation_key}"
+        self._attr_unique_id = f"{vin}_{self._key}"
         self._attr_device_info = {"identifiers": {(DOMAIN, vin)}}
         self._lock = coordinator.remote_lock
 
     @property
     def suggested_object_id(self):
-        return self._attr_translation_key
+        return self._key
 
     @property
     def available(self):
@@ -70,7 +71,7 @@ class RemoteSwitch(CoordinatorEntity, SwitchEntity):
             try:
                 await self._send(self.coordinator, enabled)
             except RemoteError as err:
-                if self.coordinator.backend == "ssdp" or self._attr_translation_key == "charging":
+                if self.coordinator.backend == "ssdp" or self._key == "charging":
                     # Preserve the command error if telemetry is also unavailable.
                     with suppress(Exception):
                         await self.coordinator.async_refresh()
@@ -91,7 +92,8 @@ class RemoteSwitch(CoordinatorEntity, SwitchEntity):
 
 
 class AirConditioning(RemoteSwitch):
-    _attr_translation_key = "air_conditioning"
+    _key = CLIMATE_CONTROL
+    _attr_translation_key = _key
     _attr_icon = "mdi:air-conditioner"
     _label = "Climate"
     _send = staticmethod(command)
@@ -108,7 +110,8 @@ class AirConditioning(RemoteSwitch):
 
 
 class Charging(RemoteSwitch):
-    _attr_translation_key = "charging"
+    _key = "charging"
+    _attr_translation_key = _key
     _attr_icon = "mdi:ev-station"
     _label = "Charging"
     _send = staticmethod(set_charging)

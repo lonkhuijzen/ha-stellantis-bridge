@@ -95,7 +95,26 @@ def schedule_summary(schedule):
     return len(programs), enabled
 
 
-def normalize(backend, raw, *, correction=True):
+CLIMATE_CONTROL = "climate_control"
+CAPACITY_RETENTION = "high_voltage_battery_capacity_retention"
+OPENINGS = {
+    ("doorsState", "hood_door"): ("hood_status", "Hood status"),
+    ("doorsState", "driver"): ("driver_door_status", "Driver door status"),
+    ("doorsState", "passenger"): ("passenger_door_status", "Passenger door status"),
+    ("doorsState", "rear_left"): ("rear_left_door_status", "Rear left door status"),
+    ("doorsState", "rear_right"): ("rear_right_door_status", "Rear right door status"),
+    ("windowsState", "rear_window"): ("rear_window_status", "Rear window status"),
+}
+COMPASS_TAILGATE = ("tailgate_status", "Tailgate status")
+
+
+def is_compass(backend, family, model):
+    return backend == "ssdp" and (
+        (family or "").upper() == "J4U" or "compass" in f"{family} {model}".lower()
+    )
+
+
+def normalize(backend, raw, *, correction=True, compass=False):
     root = obj(raw)
     car = obj(root.get("vehicle")) if backend == "ssdp" else root
     if not any(k not in {"_links", "createdAt", "updatedAt"} for k in car):
@@ -224,12 +243,15 @@ def normalize(backend, raw, *, correction=True):
         for item in rows(section.get("opening")):
             ident = item.get("identifier")
             if ident:
-                add(
-                    prefix + "_" + slug(ident) + "_status",
-                    f"{slug(ident).replace(chr(95), chr(32)).capitalize()} {title.lower()} status",
-                    item.get("state"),
-                    stamp(section, item),
-                )
+                source = (group, slug(ident))
+                if backend == "ssdp" and compass and source == ("doorsState", "rear_window"):
+                    key, name = COMPASS_TAILGATE
+                elif source in OPENINGS:
+                    key, name = OPENINGS[source]
+                else:
+                    key = f"{prefix}_{source[1]}_status"
+                    name = f"{source[1].replace('_', ' ').capitalize()} {title.lower()} status"
+                add(key, name, item.get("state"), stamp(section, item))
     tyres = obj(car.get("tyreState"))
     for tyre in rows(tyres.get("states")):
         if ident := tyre.get("id"):
@@ -313,8 +335,8 @@ def normalize(backend, raw, *, correction=True):
             (
                 "health",
                 "capacity",
-                "high_voltage_battery_health_capacity",
-                "High-voltage battery health capacity",
+                CAPACITY_RETENTION,
+                "High-voltage battery capacity retention",
                 "%",
                 None,
             ),

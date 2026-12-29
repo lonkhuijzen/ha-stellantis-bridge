@@ -22,8 +22,8 @@ def test_status_translations():
     hass = SimpleNamespace(config=SimpleNamespace(language="nl"))
     with patch.object(translation, "async_get_cached_translations", return_value=cache):
         for key, state, expected in (
-            ("door_driver_status", "Closed", "Gesloten"),
-            ("window_rear_window_status", "Closed", "Gesloten"),
+            ("driver_door_status", "Closed", "Gesloten"),
+            ("rear_window_status", "Closed", "Gesloten"),
             ("door_lock_status", "RearDoorsLocked, Locked", "Achterportieren en auto vergrendeld"),
             ("charging_status", "InProgress", "Bezig met laden"),
             ("charging_status", "Disconnected", "Niet aangesloten"),
@@ -35,28 +35,21 @@ def test_status_translations():
             ) == expected
 
 
-def test_compass_tailgate_label_only():
-    from unittest.mock import MagicMock
-    from custom_components.stellantis_bridge.entity import CarEntity
-    from custom_components.stellantis_bridge.model import Field
+def test_compass_openings():
+    from custom_components.stellantis_bridge.model import is_compass, normalize
 
-    co = MagicMock()
-    co.metadata = {}
-    co.car = SimpleNamespace(vin="test", brand="Jeep", label="Jeep", family="J4U")
-    co.backend = "ssdp"
-    field = Field("Opening", "Closed", {})
-    key = "door_rear_window_status"
-    door = CarEntity(co, key, field)
-    window = CarEntity(co, "window_rear_window_status", field)
+    assert is_compass("ssdp", "J4U", None)
+    assert is_compass("ssdp", "", "Compass")
+    assert not is_compass("psa", "J4U", "Compass")
+    car = {
+        "doorsState": {"opening": [{"identifier": "RearWindow", "state": "Open"}]},
+        "windowsState": {"opening": [{"identifier": "RearWindow", "state": "Closed"}]},
+    }
+    fields = normalize("ssdp", {"vehicle": car}, compass=True).fields
+    assert fields["tailgate_status"].value == "Open"
+    assert fields["rear_window_status"].value == "Closed"
+    assert "door_rear_window_status" not in fields
+    assert "door_rear_window_status" in normalize("psa", car).fields
     nl = json.loads((ROOT / "translations/nl.json").read_text())["entity"]["sensor"]
-    assert nl[door.translation_key]["name"] == "Status achterklep"
-    assert nl[window.translation_key]["name"] == "Status achterruit"
-    assert door.unique_id == "test_" + key and door.suggested_object_id == key
-    assert window.unique_id == "test_window_rear_window_status"
-    co.backend = "psa"
-    assert CarEntity(co, key, field).translation_key == key
-    co.backend = "ssdp"
-    co.car.family = "Other"
-    assert CarEntity(co, key, field).translation_key == key
-    co.metadata = {"model": "Compass"}
-    assert CarEntity(co, key, field).translation_key == "jeep_tailgate_status"
+    assert nl["tailgate_status"]["name"] == "Status achterklep"
+    assert nl["rear_window_status"]["name"] == "Status achterruit"

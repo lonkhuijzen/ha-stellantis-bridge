@@ -185,7 +185,7 @@
       "high_voltage_battery_residual_energy": {
         "name": "Resterende energie hoogspanningsaccu"
       },
-      "high_voltage_battery_health_capacity": {
+      "high_voltage_battery_capacity_retention": {
         "name": "Capaciteitsbehoud hoogspanningsaccu"
       },
       "high_voltage_battery_health_resistance": {
@@ -334,7 +334,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "door_driver_status": {
+      "driver_door_status": {
         "name": "Status bestuurdersportier",
         "state": {
           "Closed": "Gesloten",
@@ -377,7 +377,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "door_passenger_status": {
+      "passenger_door_status": {
         "name": "Status passagiersportier",
         "state": {
           "Closed": "Gesloten",
@@ -420,7 +420,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "door_rear_left_status": {
+      "rear_left_door_status": {
         "name": "Status portier linksachter",
         "state": {
           "Closed": "Gesloten",
@@ -463,7 +463,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "door_rear_right_status": {
+      "rear_right_door_status": {
         "name": "Status portier rechtsachter",
         "state": {
           "Closed": "Gesloten",
@@ -592,7 +592,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "door_hood_door_status": {
+      "hood_status": {
         "name": "Status motorkap",
         "state": {
           "Closed": "Gesloten",
@@ -1037,7 +1037,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "window_rear_window_status": {
+      "rear_window_status": {
         "name": "Status achterruit",
         "state": {
           "Closed": "Gesloten",
@@ -1051,7 +1051,7 @@
           "NotAvailable": "Niet beschikbaar"
         }
       },
-      "jeep_tailgate_status": {
+      "tailgate_status": {
         "name": "Status achterklep",
         "state": {
           "Closed": "Gesloten",
@@ -1130,7 +1130,7 @@
       "high_voltage_battery_residual_energy": {
         "name": "Resterende energie hoogspanningsaccu"
       },
-      "high_voltage_battery_health_capacity": {
+      "high_voltage_battery_capacity_retention": {
         "name": "Capaciteitsbehoud hoogspanningsaccu"
       },
       "high_voltage_battery_health_resistance": {
@@ -1190,7 +1190,7 @@
       "window_lock_status": {
         "name": "Raamvergrendeling"
       },
-      "door_driver_status": {
+      "driver_door_status": {
         "name": "Status bestuurdersportier"
       },
       "window_driver_status": {
@@ -1199,7 +1199,7 @@
       "tire_driver_status": {
         "name": "Band bestuurder status"
       },
-      "door_passenger_status": {
+      "passenger_door_status": {
         "name": "Status passagiersportier"
       },
       "window_passenger_status": {
@@ -1208,7 +1208,7 @@
       "tire_passenger_status": {
         "name": "Band passagier status"
       },
-      "door_rear_left_status": {
+      "rear_left_door_status": {
         "name": "Status portier linksachter"
       },
       "window_rear_left_status": {
@@ -1217,7 +1217,7 @@
       "tire_rear_left_status": {
         "name": "Band linksachter status"
       },
-      "door_rear_right_status": {
+      "rear_right_door_status": {
         "name": "Status portier rechtsachter"
       },
       "window_rear_right_status": {
@@ -1244,7 +1244,7 @@
       "tire_front_right_status": {
         "name": "Band rechtsvoor status"
       },
-      "door_hood_door_status": {
+      "hood_status": {
         "name": "Status motorkap"
       },
       "window_hood_door_status": {
@@ -1388,7 +1388,7 @@
       "high_voltage_battery_correction": {
         "name": "Correctie hoogspanningsaccu (×1,343)"
       },
-      "air_conditioning": {
+      "climate_control": {
         "name": "Klimaatregeling"
       },
       "charging": {

@@ -87,15 +87,15 @@ def test_ssdp():
     assert f["high_voltage_battery_state_of_charge"].value == 67 and f["fuel_range"].value == 849
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 12 and "charging_rate" not in f
-    assert f["high_voltage_battery_health_capacity"].value == 97 and "high_voltage_battery_capacity" not in f
+    assert f["high_voltage_battery_capacity_retention"].value == 97 and "high_voltage_battery_capacity" not in f
     assert f["high_voltage_battery_temperature"].value == 23 and f["high_voltage_battery_residual_energy"].value == 13.16
     assert f["high_voltage_battery_residual_energy"].attributes["raw_wh"] == 13160
     assert f["high_voltage_battery_residual_energy"].unit == "kWh"
     assert f["12v_battery_voltage"].value == 15.2 and f["12v_battery_voltage"].unit == "V"
     assert f["12v_battery_level"].value == 99 and f["12v_battery_level"].unit == "%"
-    assert f["high_voltage_battery_health_capacity"].unit == "%"
+    assert f["high_voltage_battery_capacity_retention"].unit == "%"
     assert f["high_voltage_battery_health_resistance"].unit == "%"
-    assert f["window_rear_window_status"].value == f["door_rear_window_status"].value == "Closed"
+    assert f["rear_window_status"].value == f["door_rear_window_status"].value == "Closed"
     assert f["door_lock_status"].attributes["states"] == ["RearDoorsLocked", "Locked"]
     assert f["daylight"].value is False and f["privacy_mode"].value == "None"
     assert f["preconditioning_program_1_enabled"].attributes["days"] == ["Mon"]
@@ -162,7 +162,7 @@ def test_psa():
     )
     for key in ("high_voltage_battery_capacity", "high_voltage_battery_residual_energy"):
         assert f[key].unit == "kWh" and f[key].device_class == "energy"
-    assert "high_voltage_battery_health_capacity" not in f and "charging_rate" not in f
+    assert "high_voltage_battery_capacity_retention" not in f and "charging_rate" not in f
     assert f["charging_speed"].unit == "km/h"
     assert f["charging_speed"].value == 0 and f["charging_schedule_count"].value == 0
     assert (

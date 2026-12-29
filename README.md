@@ -1,8 +1,23 @@
-# Stellantis Bridge 0.3.6
+# Stellantis Bridge 0.3.7
+
+De Bridge migreert de volgende sleutels bij het laden. Controleer vaste ID’s in automatiseringen en dashboards. De achterklepwijziging geldt alleen voor de Compass.
+
+| Oud | Nieuw |
+|---|---|
+| door_hood_door_status | hood_status |
+| door_driver_status | driver_door_status |
+| door_passenger_status | passenger_door_status |
+| door_rear_left_status | rear_left_door_status |
+| door_rear_right_status | rear_right_door_status |
+| window_rear_window_status | rear_window_status |
+| high_voltage_battery_health_capacity | high_voltage_battery_capacity_retention |
+| air_conditioning | climate_control |
+| door_rear_window_status | tailgate_status |
+
 
 Bij de Jeep Compass heet de sensor voor `doorsState.RearWindow` nu **Status achterklep**.
 Deze interpretatie is nog niet fysiek bevestigd. De sensor voor
-`windowsState.RearWindow` blijft **Status achterruit**. Beide ID’s blijven gelijk.
+`windowsState.RearWindow` blijft **Status achterruit**.
 
 Beide voertuigen tonen de sensor **Tijdstip uitgesteld laden**.
 De Jeep gebruikt `schedule.unitary.start` en de Opel `nextDelayedTime`.
@@ -66,7 +81,7 @@ Home Assistant. De bestaande voertuigen blijven geregistreerd.
 
 Kies onder **Instellingen → Apparaten & diensten → Stellantis Bridge** per
 voertuig **Configureren** (tandwiel). De schakelaar **Klimaatregeling** met achtervoegsel
-`air_conditioning` blijft tot activering niet beschikbaar.
+`climate_control` blijft tot activering niet beschikbaar.
 
 - **Jeep** gebruikt een bestaand SSDP Remote-kanaal. Kies **SMS**, voer de
   sms-code en de pincode uit de voertuigapp in.

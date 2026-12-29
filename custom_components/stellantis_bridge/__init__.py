@@ -17,7 +17,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .backends import API_ERRORS, AUTH_ERRORS, BACKENDS, Car
 from .const import BATTERY_CORRECTION, DOMAIN
 from .metadata import opel_metadata
-from .model import Field, canonical_value, normalize
+from .model import (
+    CAPACITY_RETENTION, CLIMATE_CONTROL, COMPASS_TAILGATE, OPENINGS,
+    Field, canonical_value, is_compass, normalize,
+)
 
 PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME)
 
@@ -35,6 +38,8 @@ class VehicleCoordinator(DataUpdateCoordinator):
         self.car = Car(**entry.data["car"])
         self.backend = entry.data["backend"]
         self.metadata = dict(entry.data.get("space" if self.backend == "ssdp" else "profile", {}))
+
+        self.compass = is_compass(self.backend, self.car.family, self.metadata.get("model"))
 
         @callback
         def persist(state):
@@ -86,7 +91,7 @@ class VehicleCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         try:
             raw = await self.api.telemetry(self.car)
-            snapshot = normalize(self.backend, raw, correction=self.battery_correction)
+            snapshot = normalize(self.backend, raw, correction=self.battery_correction, compass=self.compass)
             vehicle_type = self.car.vehicle_type
             if self.backend == "ssdp" and self.metadata.get("motorization"):
                 vehicle_type = self.metadata["motorization"]
@@ -175,13 +180,16 @@ _SENSOR_RENAMES = {
     "battery_state_of_charge": "high_voltage_battery_state_of_charge",
     "battery_capacity": "high_voltage_battery_capacity",
     "battery_residual_energy": "high_voltage_battery_residual_energy",
-    "battery_health_capacity": "high_voltage_battery_health_capacity",
+    "battery_health_capacity": CAPACITY_RETENTION,
+    "high_voltage_battery_health_capacity": CAPACITY_RETENTION,
+    **{f"{'door' if group == 'doorsState' else 'window'}_{source}_status": target
+       for (group, source), (target, _) in OPENINGS.items()},
     "battery_health_resistance": "high_voltage_battery_health_resistance",
     "battery_temperature": "high_voltage_battery_temperature"
 }
 
 
-def _migrate_english_ids(hass, entry, vin):
+def _migrate_english_ids(hass, entry, vin, *, compass=False):
     """Regenerate IDs from stable English keys, including inactive entities."""
     registry = er.async_get(hass)
     prefix = f"{vin}_"
@@ -190,10 +198,17 @@ def _migrate_english_ids(hass, entry, vin):
             continue
         key = item.unique_id[len(prefix):]
         changes = {}
-        if item.domain == "sensor" and key in _SENSOR_RENAMES:
-            key = _SENSOR_RENAMES[key]
+        new_key = None
+        if item.domain == "sensor":
+            new_key = _SENSOR_RENAMES.get(key)
+            if compass and key == "door_rear_window_status":
+                new_key = COMPASS_TAILGATE[0]
+        elif item.domain == "switch" and key == "air_conditioning":
+            new_key = CLIMATE_CONTROL
+        if new_key:
+            key = new_key
             target = prefix + key
-            existing = registry.async_get_entity_id("sensor", DOMAIN, target)
+            existing = registry.async_get_entity_id(item.domain, DOMAIN, target)
             if existing:
                 if registry.async_get(existing).config_entry_id == entry.entry_id:
                     registry.async_remove(item.entity_id)
@@ -240,7 +255,7 @@ async def async_setup_entry(hass, entry):
         except Exception as err:
             logging.getLogger(__name__).warning("Opel metadata unavailable (%s)", type(err).__name__)
     _remove_legacy_entities(hass, entry, coordinator.car.vin)
-    _migrate_english_ids(hass, entry, coordinator.car.vin)
+    _migrate_english_ids(hass, entry, coordinator.car.vin, compass=coordinator.compass)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
