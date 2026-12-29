@@ -1,7 +1,16 @@
 class StellantisVehicleCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this.open="";this.busy=false;}
-  setConfig(c){if(!c.device)throw Error("Select a Stellantis vehicle");this.config=c;this.render();}
-  set hass(h){this._hass=h;this.render(true);}
+  setConfig(c){if(!c.device)throw Error("Select a Stellantis vehicle");this.config=c;this._trackedIds=null;this.render();}
+  set hass(h){
+    const previous=this._hass;this._hass=h;
+    if(!this.config)return;
+    const registryChanged=!previous||previous.entities!==h.entities||previous.devices!==h.devices||this._trackedDevice!==this.config.device;
+    if(registryChanged||!this._trackedIds){
+      this._trackedDevice=this.config.device;
+      this._trackedIds=Object.values(h.entities||{}).filter(e=>e.platform==="stellantis_bridge"&&e.device_id===this.config.device).map(e=>e.entity_id);
+    }
+    if(registryChanged||previous.language!==h.language||previous.locale!==h.locale||this._trackedIds.some(id=>previous.states[id]!==h.states[id]))this.render(true);
+  }
   getCardSize(){return 7;}
   static getConfigElement(){return document.createElement("stellantis-vehicle-card-editor");}
   static getStubConfig(h){return {device:Object.values(h.entities||{}).find(e=>e.platform==="stellantis_bridge")?.device_id||""};}
