@@ -164,8 +164,11 @@
       "distance_to_service": {
         "name": "Afstand tot onderhoud"
       },
-      "preconditioning_status": {
-        "name": "Status voorconditionering",
+      "climate_control_schedule": {
+        "name": "Klimaatregelingsschema"
+      },
+      "climate_control_status": {
+        "name": "Klimaatregelingstatus",
         "state": {
           "Active": "Actief",
           "Inactive": "Inactief",
@@ -1121,8 +1124,8 @@
       "distance_to_service": {
         "name": "Afstand tot onderhoud"
       },
-      "preconditioning_status": {
-        "name": "Status voorconditionering"
+      "climate_control_status": {
+        "name": "Klimaatregelingstatus"
       },
       "high_voltage_battery_capacity": {
         "name": "Capaciteit hoogspanningsaccu"
