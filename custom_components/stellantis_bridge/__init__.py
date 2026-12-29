@@ -9,7 +9,10 @@ from dataclasses import asdict, replace
 from attr import evolve
 from homeassistant.const import Platform
 from homeassistant.core import callback
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+import voluptuous as vol
+from homeassistant.helpers import config_validation as cv
+from .remote import RemoteError, set_climate_control_schedule
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -231,6 +234,32 @@ def _migrate_english_ids(hass, entry, vin, *, compass=False):
             changes["new_entity_id"] = desired
         if changes:
             registry.async_update_entity(item.entity_id, **changes)
+
+
+async def async_setup(hass, config):
+    async def write_schedule(call):
+        registry = er.async_get(hass)
+        entity = registry.async_get(call.data["entity_id"])
+        if entity is None or entity.platform != DOMAIN or entity.translation_key != "climate_control_schedule":
+            raise HomeAssistantError("Select a Stellantis climate schedule sensor")
+        entry = hass.config_entries.async_get_entry(entity.config_entry_id)
+        co = getattr(entry, "runtime_data", None)
+        if co is None or not co.config_entry.data.get("remote_pin") or not co.last_update_success:
+            raise HomeAssistantError("Vehicle remote unavailable")
+        async with co.remote_lock:
+            try:
+                await set_climate_control_schedule(co, call.data["programs"])
+            except RemoteError as err:
+                raise HomeAssistantError(str(err)) from None
+            except Exception:
+                raise HomeAssistantError("Climate schedule command failed or unconfirmed") from None
+            await co.async_refresh()
+            hass.loop.call_later(15, lambda: hass.async_create_task(co.async_request_refresh()))
+
+    hass.services.async_register(DOMAIN, "set_climate_control_schedule", write_schedule,
+        schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
+                           vol.Required("programs"): list}))
+    return True
 
 
 async def async_setup_entry(hass, entry):
