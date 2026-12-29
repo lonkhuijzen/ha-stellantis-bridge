@@ -17,7 +17,8 @@
   "issue_tracker": "https://github.com/lonkhuijzen/ha-stellantis-bridge/issues",
   "requirements": [
     "py-stellantis-ssdp==0.3.5",
-    "py-uconnect==1.0.6"
+    "py-uconnect==1.0.6",
+    "paho-mqtt==2.1.0"
   ],
-  "version": "0.2.16"
+  "version": "0.3.0"
 }

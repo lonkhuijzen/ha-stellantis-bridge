@@ -1379,7 +1379,42 @@
     "switch": {
       "high_voltage_battery_correction": {
         "name": "High-voltage battery correction (×1.343)"
+      },
+      "air_conditioning": {
+        "name": "Air conditioning"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Air conditioning",
+        "description": "SMS registers a new authenticator. Home Assistant stores your PIN and tokens locally for remote control. Protect access to your configuration and backups.",
+        "data": {
+          "method": "Authorization method"
+        }
+      },
+      "verify": {
+        "title": "Air conditioning",
+        "data": {
+          "pin": "Vehicle app PIN",
+          "sms_code": "SMS code"
+        }
+      },
+      "existing": {
+        "title": "Air conditioning",
+        "description": "Copy opel_otp.json into the Home Assistant configuration directory. After import retire the original authenticator in your scripts and remove the copied file.",
+        "data": {
+          "pin": "Vehicle app PIN"
+        }
+      }
+    },
+    "error": {
+      "sms_failed": "SMS request failed. Check device limits.",
+      "activation_failed": "Activation failed. Check credentials and registration."
+    },
+    "abort": {
+      "not_loaded": "Load the vehicle first."
     }
   }
 }

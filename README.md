@@ -1,6 +1,39 @@
-# Stellantis Bridge 0.2.16
+# Stellantis Bridge 0.3.0
 
 De platformsensor toont voor MyOpel de gebruikte API-koppeling (PSA) en voor Jeep het veld `sdp` uit SPACE.
+
+## Airco aan en uit
+
+Kopieer bij handmatige installatie de map `custom_components/stellantis_bridge`
+uit deze versie naar de gelijknamige map onder de configuratiemap. Herstart
+Home Assistant. De bestaande voertuigen blijven geregistreerd.
+
+Kies onder **Instellingen → Apparaten & diensten → Stellantis Bridge** per
+voertuig **Configureren** (tandwiel). De schakelaar **Airco** met achtervoegsel
+`air_conditioning` blijft tot activering niet beschikbaar.
+
+- **Jeep** gebruikt een bestaand SSDP Remote-kanaal. Kies **SMS**, voer de
+  sms-code en de pincode uit de voertuigapp in.
+- **Opel** gebruikt rechtstreeks MQTT via TLS naar `mwa.mpsa.com:8885`.
+  Er is geen lokale broker nodig. Kies **SMS** voor een nieuwe registratie.
+  SMS telt mogelijk mee voor de apparaatlimiet.
+- **Bestaande Opel-registratie** uit het lokale script 06 kan als alternatief
+  worden overgenomen. Kopieer alleen `opel_otp.json` naar de hoofdmap met
+  `configuration.yaml`, kies **opel_otp.json** en voer de MyOpel-pincode in.
+  Verwijder daarna het tijdelijke bestand. Laat de Bridge als enige deze
+  registratie gebruiken omdat de synchronisatieteller verandert bij OTP-gebruik.
+
+Home Assistant bewaart bij activering de pincode en de authenticatiegegevens
+lokaal in de configuratie-entry voor automatische vernieuwing. Bescherm de
+configuratiemap en back-ups. **Off / Uit** in het configuratieformulier wist de
+lokale autorisatie. Dit trekt de registratie bij Stellantis niet in.
+
+De schakelaar bedient de klimaatregeling direct. De stand volgt de laatst
+opgehaalde voertuigstatus en kan achterlopen. De Bridge vraagt na een opdracht
+de status opnieuw op. Bij de Opel stuurt de Bridge de actuele weekprogramma’s
+mee en weigert hij de opdracht als de programmalijst ontbreekt of niet kan
+worden vertaald. Bij de Jeep wordt alleen de directe actie doorgegeven.
+Een timeout betekent dat de uitkomst onbekend is.
 
 ## Diagnostiek
 
@@ -44,7 +77,7 @@ en het platform. De aantallen functies (Jeep) en diensten (Opel) hebben een attr
 de telemetrie niet. Bij een storing kunnen eerder opgehaalde gegevens zichtbaar blijven.
 
 
-Alleen-lezen Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en
+Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en
 **MyOpel (PSA Nederland)**. Per configuratie kies je één voertuig. De VIN bepaalt
 de identiteit van apparaat en entiteiten. Beide accounts kunnen tegelijk actief zijn.
 
@@ -64,7 +97,7 @@ Zodra de repository openbaar is:
 
 1. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → Stellantis Bridge**.
 2. Kies **Jeep 2.0**. Vul e-mailadres en wachtwoord in. Kies de Jeep en het interval.
-   De integratie bewaart de SSDP-sessie, zonder wachtwoord, PIN of SMS-registratie.
+   De integratie bewaart bij aanmelding de SSDP-sessie zonder accountwachtwoord.
 3. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. De PSA-library selecteert het Nederlandse
    MyOpel-profiel automatisch. Plak een nieuwe, eenmalige OAuth-code voor
    MyOpel Nederland. Hiervoor kun je de [Stellantis OAuth Helper](https://stelloauth.tollet.me/)
@@ -103,7 +136,7 @@ de Opel elke 60 seconden uitgelezen. Polling leest de laatste cloudstatus en wek
   accucapaciteit of voorspelling van het laadeinde. `chargingRate` en
   `chargingSpeed` zijn afzonderlijk. `battery.voltage`, `load.capacity`,
   `load.residual` en `health.capacity` hebben geen afgedwongen eenheid.
-- Deze versie bevat geen MQTT, rittenhistorie of afstandsbediening.
+- Rittenhistorie is niet opgenomen.
 
 ## Broncode en tests
 
@@ -117,7 +150,7 @@ en de commitreferentie samen bij.
 Tests met Python 3.14 in een virtuele omgeving vanuit deze repository:
 
 ```sh
-python -m pip install py-stellantis-ssdp==0.3.5 py-uconnect==1.0.6 homeassistant==2026.12.3 aiogithubapi==26.0.0 pytest pytest-asyncio
+python -m pip install py-stellantis-ssdp==0.3.5 py-uconnect==1.0.6 paho-mqtt==2.1.0 homeassistant==2026.12.3 aiogithubapi==26.0.0 pytest pytest-asyncio
 python -m pytest -q
 ```
 

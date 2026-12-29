@@ -1379,7 +1379,42 @@
     "switch": {
       "high_voltage_battery_correction": {
         "name": "Correctie hoogspanningsaccu (×1,343)"
+      },
+      "air_conditioning": {
+        "name": "Airco"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Airco",
+        "description": "SMS registreert een nieuwe authenticator. Home Assistant bewaart je pincode en tokens lokaal voor afstandsbediening. Beveilig je configuratie en back-ups.",
+        "data": {
+          "method": "Autorisatiemethode"
+        }
+      },
+      "verify": {
+        "title": "Airco",
+        "data": {
+          "pin": "Pincode van de voertuigapp",
+          "sms_code": "Sms-code"
+        }
+      },
+      "existing": {
+        "title": "Airco",
+        "description": "Kopieer opel_otp.json naar de configuratiemap van Home Assistant. Gebruik de registratie daarna uitsluitend in de Bridge en verwijder de kopie uit de configuratiemap.",
+        "data": {
+          "pin": "Pincode van de voertuigapp"
+        }
+      }
+    },
+    "error": {
+      "sms_failed": "Sms aanvragen mislukt. Controleer de apparaatlimiet.",
+      "activation_failed": "Activeren mislukt. Controleer de registratie en de ingevoerde gegevens."
+    },
+    "abort": {
+      "not_loaded": "Laad eerst de voertuigconfiguratie."
     }
   }
 }

@@ -6,6 +6,10 @@ import aiohttp
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
+from pathlib import Path
+import json
+from . import remote
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     TextSelector,
@@ -22,6 +26,11 @@ SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return ClimateOptions()
+
     _reauth = None
     _space = None
 
@@ -198,3 +207,81 @@ class StellantisFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
         self._abort_if_unique_id_configured()
         return self.async_create_entry(title=car.label, data=self.data)
+
+
+def import_opel(path):
+    data = json.loads(path.read_text())
+    return remote.SoftTokenState(
+        device_id=data["device_id"], alea=data["alea"], id=data["id"],
+        lastsync=int(data["sync"]), k0=data["k0"], k1=data["k1"],
+        services=[data["sid"]], secrets={data["sid"]: data["secval"]},
+    )
+
+
+class ClimateOptions(config_entries.OptionsFlow):
+    """Send an SMS only after an explicit request."""
+
+    async def async_step_init(self, user_input=None):
+        co = getattr(self.config_entry, "runtime_data", None)
+        if co is None:
+            return self.async_abort(reason="not_loaded")
+        choices = {"sms": "SMS"}
+        if co.backend == "psa":
+            choices["import"] = "opel_otp.json"
+        if self.config_entry.data.get("remote_pin"):
+            choices["disable"] = "Off / Uit"
+        errors = {}
+        if user_input is not None:
+            method = user_input["method"]
+            if method == "disable":
+                remote.save(co, remote_pin=None, opel_soft=None, mqtt_token={})
+                if co.backend == "ssdp":
+                    co.api.api.pin = None
+                    co.api.api.state.soft_token = co.api.api.state.remote_token = None
+                    remote.save(co, state=co.api.api.state.to_dict())
+                co.async_update_listeners()
+                return self.async_create_entry(title="", data=dict(self.config_entry.options))
+            if method == "import":
+                return await self.async_step_existing()
+            try:
+                if co.backend == "ssdp":
+                    await co.api.api.request_sms_code()
+                else:
+                    await remote.psa(co.api.api, "/applications/cvs/v4/mobile/smsCode", {})
+            except Exception:
+                errors["base"] = "sms_failed"
+            else:
+                return await self.async_step_verify()
+        return self.async_show_form(step_id="init", errors=errors,
+            data_schema=vol.Schema({vol.Required("method"): vol.In(choices)}))
+
+    async def async_step_existing(self, user_input=None):
+        return await self._authorize("existing", user_input)
+
+    async def async_step_verify(self, user_input=None):
+        return await self._authorize("verify", user_input)
+
+    async def _authorize(self, step, user_input):
+        co = self.config_entry.runtime_data
+        fields = {vol.Required("pin"): SECRET}
+        if step == "verify":
+            fields[vol.Required("sms_code")] = SECRET
+        errors = {}
+        if user_input is not None:
+            try:
+                pin = user_input["pin"].strip()
+                if not pin:
+                    raise ValueError
+                if step == "verify":
+                    await remote.enroll(co, pin, user_input["sms_code"].strip())
+                else:
+                    path = Path(self.hass.config.path("opel_otp.json"))
+                    state = await self.hass.async_add_executor_job(import_opel, path)
+                    await remote.grant(co, pin, remote.soft_token(co.api.api, state))
+                    remote.save(co, remote_pin=pin)
+                    co.async_update_listeners()
+            except Exception:
+                errors["base"] = "activation_failed"
+            else:
+                return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        return self.async_show_form(step_id=step, errors=errors, data_schema=vol.Schema(fields))
