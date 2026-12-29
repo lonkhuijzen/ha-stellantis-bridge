@@ -25,7 +25,7 @@ from .model import (
     Field, canonical_value, is_compass, normalize,
 )
 
-PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME)
+PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER, Platform.IMAGE, Platform.SWITCH, Platform.BUTTON, Platform.TIME, Platform.LOCK)
 
 
 class VehicleCoordinator(DataUpdateCoordinator):
