@@ -222,6 +222,10 @@ Een starttijd op zichzelf bewijst geen actief programma.
   `load.residual` en `health.capacity` hebben geen afgedwongen eenheid.
 - Rittenhistorie is niet opgenomen.
 
+## Dankwoord
+
+Dank aan de ontwikkelaars en bijdragers van py-stellantis-ssdp, homeassistant-stellantis-vehicles en hass-uconnect. Jullie werk aan de communicatie met Stellantis en de integratie met Home Assistant heeft de ontwikkeling van Stellantis Bridge mogelijk gemaakt.
+
 ## Broncode en tests
 
 Home Assistant installeert `py-stellantis-ssdp==0.3.5` als externe dependency.
