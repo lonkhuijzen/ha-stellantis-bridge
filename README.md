@@ -50,10 +50,10 @@ De wekknop staat rechtsboven. De onderste bedieningsknoppen openen afzonderlijke
 - **Slot:** actuele status en een contextafhankelijke knop Vergrendelen of Ontgrendelen.
 - **Lichten en Claxon:** afzonderlijke activeringsknoppen; het openen van het paneel verstuurt geen commando.
 - **Laadschema:** starttijd aanpassen en opslaan.
-- **Klimaatschema:** programma's in- en uitschakelen, tijden en weekdagen wijzigen, programma's toevoegen of verwijderen (maximaal vier). Wijzigingen worden pas bij Opslaan verstuurd.
+- **Klimaatschema:** programma's in- en uitschakelen, tijden en weekdagen wijzigen, programma's toevoegen (maximaal vier) of bij PSA verwijderen. Wijzigingen worden pas bij Opslaan verstuurd.
 - Acties tonen een laadindicator en tijdelijke succes- of foutfeedback zonder wijziging van de knopafmetingen.
 
-Het daadwerkelijk toevoegen en verwijderen van klimaatslots via beide voertuig-API's moet nog in de praktijk worden bevestigd.
+Toevoegen is bevestigd voor SSDP; verwijderen is bevestigd voor PSA. De prullenbak is uitsluitend beschikbaar bij PSA. SSDP-programma's kunnen worden gedeactiveerd.
 
 ## Backend en gegevensmodel
 
@@ -123,7 +123,7 @@ data:
       days: [Wed, Fri]
 ```
 
-De service accepteert een volledige lijst met nul tot vier unieke slots. Bij PSA worden ontbrekende slots als lege programma's gecodeerd; bij SSDP wordt de lijst rechtstreeks verstuurd. De directe klimaatinstelling blijft bij het wijzigen van programma's behouden. Het voertuiggedrag bij toevoegen en verwijderen is nog niet bevestigd.
+De service accepteert maximaal vier unieke slots. Bij PSA mag de lijst leeg zijn; bij SSDP moeten bestaande slots behouden blijven. Bij PSA worden ontbrekende slots als lege programma's gecodeerd; bij SSDP wordt de lijst rechtstreeks verstuurd. De directe klimaatinstelling blijft bij het wijzigen van programma's behouden. SSDP weigert het verwijderen van bestaande slots; PSA ondersteunt verwijdering.
 
 ### Overige acties
 
