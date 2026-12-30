@@ -129,7 +129,7 @@ class StellantisBridgeQuickCard extends StellantisVehicleCard {
   render(){
     if(!this.config||!this._hass)return;
     const c=this.config,h=this._hass,nl=(h.language||"").startsWith("nl"),t=(a,b)=>nl?a:b;
-    const connected=!!c.connected_vehicle&&!!c.vehicle_value&&h.states[c.connected_vehicle]?.state===c.vehicle_value;
+    const connected=!!c.connected_vehicle&&!!c.charging_tag_name&&h.states[c.connected_vehicle]?.state===c.charging_tag_name;
     const active=this.state("charging_status")?.state==="InProgress";
     const metric=(key,unit,scale=1)=>{if(!c[key])return "–";if(!connected)return "0.0 "+unit;const n=parseFloat(h.states[c[key]]?.state);return Number.isFinite(n)?(n/scale).toFixed(1)+" "+unit:"–";};
     const soc=parseFloat(this.state("high_voltage_battery_state_of_charge")?.state);
@@ -148,10 +148,10 @@ class StellantisBridgeQuickCardEditor extends StellantisVehicleCardEditor {
     if(!this._hass||!this.config)return;
     super.render();
     const nl=(this._hass.language||"").startsWith("nl");
-    const fields=[["connected_vehicle","Aangesloten voertuig","Connected vehicle"],["vehicle_value","Voertuigwaarde","Vehicle value"],["charging_power","Laadvermogen (W)","Charging power (W)"],["session_energy","Sessie-energie (kWh)","Session energy (kWh)"],["charging_current","Laadstroom (A)","Charging current (A)"],["navigation_path","Navigatiepad","Navigation path"]];
+    const fields=[["connected_vehicle","Aangesloten voertuig","Connected vehicle"],["charging_tag_name","Laadtagnaam","Charging tag name"],["charging_power","Laadvermogen (W)","Charging power (W)"],["session_energy","Sessie-energie (kWh)","Session energy (kWh)"],["charging_current","Laadstroom (A)","Charging current (A)"],["navigation_path","Navigatiepad","Navigation path"]];
     this._fields??=new Map();
     for(const [key,a,b] of fields){
-      const entity=!["vehicle_value","navigation_path"].includes(key);
+      const entity=!["charging_tag_name","navigation_path"].includes(key);
       if(!this._fields.has(key)){
         const label=document.createElement("label");label.style.cssText="display:block;margin-top:12px";
         const caption=document.createElement("span");label.append(caption);
