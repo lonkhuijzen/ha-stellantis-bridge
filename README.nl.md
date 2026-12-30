@@ -80,6 +80,8 @@ Toevoegen is bevestigd voor SSDP; verwijderen is bevestigd voor PSA. De prullenb
 
 ## Backend en gegevensmodel
 
+De PSA-implementatie is gebaseerd op de code en protocolkennis uit [homeassistant-stellantis-vehicles](https://github.com/andreadegiovine/homeassistant-stellantis-vehicles) en aangepast aan het uniforme voertuigdatamodel en de architectuur van Stellantis Bridge.
+
 De integratie gebruikt py-stellantis-ssdp voor Jeep en een meegeleverde PSA-client voor Opel. Jeep SPACE levert aanvullende voertuigmetadata; Opel gebruikt de PSA-voertuiggegevens en servicerechten. Opel-onderhoudsinformatie wordt ook via de afzonderlijke maintenance-link opgehaald.
 
 Beide adapters leveren hun oorspronkelijke telemetrie aan hetzelfde normalisatiemodel. De VIN bepaalt de identiteit van apparaat en entiteiten. Entiteiten worden dynamisch aangemaakt wanneer ondersteunde bronvelden beschikbaar komen. Ontbrekende waarden worden niet naar nul omgerekend.
