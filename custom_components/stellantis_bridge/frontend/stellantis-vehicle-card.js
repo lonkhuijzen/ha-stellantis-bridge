@@ -17,7 +17,7 @@ class StellantisVehicleCard extends HTMLElement {
   entity(key,domain="sensor"){const h=this._hass;return Object.values(h.entities||{}).find(e=>e.device_id===this.config.device&&e.platform==="stellantis_bridge"&&e.entity_id.startsWith(domain+".")&&(e.translation_key===key||e.unique_id?.endsWith("_"+key)||e.entity_id.endsWith("_"+key)))?.entity_id;}
   state(k,d){return this._hass.states[this.entity(k,d)];}
   esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  value(k,d){const s=this.state(k,d);return s?'<span class="info" role="button" tabindex="0" data-info="'+this.esc(s.entity_id)+'">'+this.esc(this._hass.formatEntityState(s))+'</span>':"—";}
+  value(k,d){const s=this.state(k,d);if(!s)return "—";let value=this._hass.formatEntityState(s);const unit=s.attributes.unit_of_measurement;if(unit&&s.state.trim()!==""&&Number.isFinite(Number(s.state))&&!String(value).trim().endsWith(unit)){value=String(value)+" "+unit;}return '<span class="info" role="button" tabindex="0" data-info="'+this.esc(s.entity_id)+'">'+this.esc(value)+'</span>';}
   icon(i){return '<ha-icon icon="mdi:'+i+'"></ha-icon>';}
   async call(domain,service,data){if(this.busy)return;this.busy=true;this.refreshing=domain==="button"&&service==="press"&&data.entity_id===this.entity("wake_up","button");this.error="";if(this.refreshing)this.render(true);try{await this._hass.callService(domain,service,data);this.editing=false;}catch(e){this.error=e.message||String(e);}finally{this.busy=false;this.refreshing=false;this.render();}}
   render(preserve=false){if(!this.config||!this._hass)return;const h=this._hass,c=this.config,nl=(h.language||"").startsWith("nl"),t=(a,b)=>nl?a:b;
