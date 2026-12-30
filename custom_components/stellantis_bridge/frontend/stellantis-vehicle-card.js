@@ -98,3 +98,51 @@ if(!customElements.get("stellantis-bridge-vehicle-card"))customElements.define("
 if(!customElements.get("stellantis-bridge-vehicle-card-editor"))customElements.define("stellantis-bridge-vehicle-card-editor",StellantisVehicleCardEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(c=>c.type==="stellantis-bridge-vehicle-card"))window.customCards.push({type:"stellantis-bridge-vehicle-card",name:"Stellantis Vehicle Card",description:"Vehicle status and controls for Stellantis Bridge",preview:true});
+
+
+class StellantisBridgeQuickCard extends StellantisVehicleCard {
+  setConfig(c){super.setConfig(c);}
+  set hass(h){
+    const previous=this._hass;
+    super.hass=h;
+    if(this.config&&previous&&["connected_vehicle","charging_power","session_energy","charging_current"].some(k=>previous.states[this.config[k]]!==h.states[this.config[k]]))this.render();
+  }
+  getCardSize(){return 4;}
+  static getConfigElement(){return document.createElement("stellantis-bridge-quick-card-editor");}
+  render(){
+    if(!this.config||!this._hass)return;
+    const c=this.config,h=this._hass,nl=(h.language||"").startsWith("nl"),t=(a,b)=>nl?a:b;
+    const connected=!!c.connected_vehicle&&!!c.vehicle_value&&h.states[c.connected_vehicle]?.state===c.vehicle_value;
+    const active=this.state("charging_status")?.state==="InProgress";
+    const metric=(key,unit,scale=1)=>{if(!c[key])return "–";if(!connected)return "0.0 "+unit;const n=parseFloat(h.states[c[key]]?.state);return Number.isFinite(n)?(n/scale).toFixed(1)+" "+unit:"–";};
+    const soc=parseFloat(this.state("high_voltage_battery_state_of_charge")?.state);
+    const image=this.state("vehicle","image")?.attributes.entity_picture;
+    const item=(icon,value)=>'<span class="metric">'+this.icon(icon)+'<span>'+this.esc(value)+'</span></span>';
+    const template=document.createElement("template");
+    template.innerHTML='<style>:host{display:block}ha-card{height:250px;position:relative;overflow:hidden;color:var(--primary-text-color);background:var(--card-background-color);box-sizing:border-box}.hero{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.35);pointer-events:none}.footer{position:absolute;bottom:10px;left:10px;right:10px;min-height:44px;padding:8px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--secondary-background-color) 85%,transparent);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}.metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.metric ha-icon{--mdc-icon-size:16px}.metric:last-child{font-weight:bold}.active .metric:first-child{color:var(--success-color,#39936b)}ha-card[role=link]{cursor:pointer}</style><ha-card '+(c.navigation_path?'role="link" tabindex="0"':'')+'>'+(image?'<img class="hero" alt="" src="'+this.esc(image)+'">':'')+'<div class="footer'+(active?' active':'')+'">'+item("flash",t("Laden: ","Charging: ")+(active?t("Ja","Yes"):t("Nee","No")))+item("ev-plug-type2",metric("charging_power","kW",1000))+item("battery-charging",t("Sessie: ","Session: ")+metric("session_energy","kWh"))+item("current-ac",metric("charging_current","A"))+item("battery",Number.isFinite(soc)?soc.toFixed(0)+"%":"–")+'</div></ha-card>';
+    this.reconcile(this.shadowRoot,template.content,false);
+    const card=this.shadowRoot.querySelector("ha-card");
+    const navigate=()=>{if(c.navigation_path){history.pushState(null,"",c.navigation_path);window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:false}}));}};
+    card.onclick=navigate;card.onkeydown=e=>{if(c.navigation_path&&(e.key==="Enter"||e.key===" ")){e.preventDefault();navigate();}};
+  }
+}
+class StellantisBridgeQuickCardEditor extends StellantisVehicleCardEditor {
+  render(){
+    if(!this._hass||!this.config)return;
+    super.render();
+    const nl=(this._hass.language||"").startsWith("nl");
+    const fields=[["connected_vehicle","Aangesloten voertuig","Connected vehicle"],["vehicle_value","Voertuigwaarde","Vehicle value"],["charging_power","Laadvermogen (W)","Charging power (W)"],["session_energy","Sessie-energie (kWh)","Session energy (kWh)"],["charging_current","Laadstroom (A)","Charging current (A)"],["navigation_path","Navigatiepad","Navigation path"]];
+    for(const [key,a,b] of fields){
+      const label=document.createElement("label");label.style.cssText="display:block;margin-top:12px";label.textContent=nl?a:b;
+      const entity=!["vehicle_value","navigation_path"].includes(key);
+      const input=document.createElement(entity?"ha-entity-picker":"ha-textfield");
+      input.style.width="100%";input.hass=this._hass;input.value=this.config[key]||"";
+      if(entity)input.includeDomains=["sensor","input_select","input_text"];
+      const change=e=>{const value=entity?e.detail?.value:input.value;if(typeof value!=="string")return;this.config={...this.config,[key]:value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};
+      input.addEventListener(entity?"value-changed":"change",change);label.append(input);this.append(label);
+    }
+  }
+}
+if(!customElements.get("stellantis-bridge-quick-card"))customElements.define("stellantis-bridge-quick-card",StellantisBridgeQuickCard);
+if(!customElements.get("stellantis-bridge-quick-card-editor"))customElements.define("stellantis-bridge-quick-card-editor",StellantisBridgeQuickCardEditor);
+if(!window.customCards.some(c=>c.type==="stellantis-bridge-quick-card"))window.customCards.push({type:"stellantis-bridge-quick-card",name:"Stellantis Bridge Quick Card",description:"Compact vehicle and charging status",preview:true});
