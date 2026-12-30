@@ -16,6 +16,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     url = picture(coordinator.metadata.get("visual"),
                   MEDIA if coordinator.backend == "ssdp" else OPEL)
     if url:
+        if coordinator.backend == "ssdp" and url == "https://media.space.awsmpsa.com/uploads/APP/JE/J4U_9V_vulcano.png":
+            url = "https://media.space.awsmpsa.com/uploads/APP/JE/JEEP-COMPASS-J4U-ALTITUDE-PHEV-MY26-565x330-VOLCANO-FIGURINE.png"
         if coordinator.backend == "psa":
             parts = urlsplit(url)
             query = parse_qsl(parts.query, keep_blank_values=True)
