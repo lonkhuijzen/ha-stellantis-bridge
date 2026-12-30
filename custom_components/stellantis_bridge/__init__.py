@@ -1,6 +1,7 @@
 """Stellantis Bridge."""
 
 import asyncio
+import hashlib
 import logging
 import re
 from pathlib import Path
@@ -246,9 +247,12 @@ def _migrate_english_ids(hass, entry, vin, *, compass=False):
 
 
 async def async_setup(hass, config):
-    card_url = '/stellantis_bridge/stellantis-vehicle-card.js'
+    card_path = Path(__file__).parent / "frontend" / "stellantis-vehicle-card.js"
+    card_bytes = await hass.async_add_executor_job(card_path.read_bytes)
+    card_hash = hashlib.sha256(card_bytes).hexdigest()[:16]
+    card_url = f"/stellantis_bridge/{card_hash}/stellantis-vehicle-card.js"
     await hass.http.async_register_static_paths([
-        StaticPathConfig(card_url, str(Path(__file__).parent / 'frontend' / 'stellantis-vehicle-card.js'), False)
+        StaticPathConfig(card_url, str(card_path), False)
     ])
     add_extra_js_url(hass, card_url)
     async def write_schedule(call):
