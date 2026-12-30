@@ -26,8 +26,7 @@ De beschikbare sensoren zijn afhankelijk van de telemetrie en uitrusting van het
 
 ## Geïntegreerde Lovelace-kaart
 
-<img width="805" height="914" alt="image" src="https://github.com/user-attachments/assets/6824f33f-a05b-4cc5-92ae-41e065e7c2a1" />
-
+<img width="803" height="909" alt="image" src="https://github.com/user-attachments/assets/31ed27a3-92fd-49f5-8be0-9307ec7d7a5e" />
 
 De **Stellantis Vehicle Card** wordt automatisch geregistreerd door de integratie. Een afzonderlijke frontendinstallatie of handmatige resourceconfiguratie is niet nodig.
 
