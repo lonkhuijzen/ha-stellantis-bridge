@@ -30,7 +30,7 @@ class StellantisVehicleCard extends HTMLElement {
     if(!this.mapFrame)return;
     const mount=this.shadowRoot.getElementById("map");
     if(!mount||!this.sameMapView(this.mapFrame)){this.resetMapFrame();return;}
-    const {canvas,x,y,width,height,credit,radius,chrome,geometry}=this.mapFrame;
+    const {canvas,x,y,width,height,credit,radius,chrome,geometry,markerShadow,markerFilter}=this.mapFrame;
     if(Math.abs(mount.getBoundingClientRect().width-geometry.mountWidth)>1){this.resetMapFrame();return;}
     const preview=document.createElement("div");
     preview.className="map-preview";
@@ -41,6 +41,8 @@ class StellantisVehicleCard extends HTMLElement {
     const marker=document.createElement("ha-entity-marker");
     Object.assign(marker,{entityId:this.mapEntity,showIcon:true,floating:true});
     marker.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:${width}px;height:${height}px;--ha-marker-size:${width}px`;
+    marker.style.boxShadow=markerShadow;
+    marker.style.filter=markerFilter;
     const attribution=document.createElement("small");
     attribution.textContent=credit;
     attribution.insertAdjacentHTML("beforeend",this.icon("information"));
@@ -154,7 +156,7 @@ class StellantisVehicleCard extends HTMLElement {
           chrome.push(clone);
         }catch{/* Use the existing preview controls if native controls cannot be copied. */ }
       }
-      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius,chrome,geometry};
+      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius,chrome,geometry,markerShadow:getComputedStyle(pin).boxShadow,markerFilter:getComputedStyle(pin).filter};
     });
     this.drawObserver=observer;
     observer.observe(layer,{attributes:true,attributeFilter:["class"]});
