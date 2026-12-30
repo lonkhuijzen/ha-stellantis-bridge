@@ -333,6 +333,13 @@ class ClimateScheduleCommand:
             "airConditioning": {"programs": self.items}}}}
 
 
+async def set_raw_climate_schedule(co, items):
+    """Send explicitly supplied SSDP climate programs for diagnostics."""
+    if co.backend != "ssdp":
+        raise RemoteError("Raw climate schedule requires SSDP")
+    await _ssdp(co, ClimateScheduleCommand(items), "climate schedule")
+
+
 async def set_climate_control_schedule(co, items):
     """Write a complete normalized schedule without changing immediate climate."""
     field = co.data.fields.get("climate_control_schedule")
@@ -358,10 +365,6 @@ async def set_climate_control_schedule(co, items):
     if items == current:
         return
     if co.backend == "ssdp":
-        # Experimental SSDP empty-slot encoding, analogous to PSA.
-        for slot in sorted({p["slot"] for p in current} - seen):
-            converted.append({"slot": slot, "enabled": False, "start": "PT34H7M",
-                              "occurrence": {"day": []}})
         await _ssdp(co, ClimateScheduleCommand(converted), "climate schedule")
     elif co.backend == "psa":
         for item in converted:
