@@ -12,7 +12,7 @@ class StellantisVehicleCard extends HTMLElement {
     if(registryChanged||previous.language!==h.language||previous.locale!==h.locale||this._trackedIds.some(id=>previous.states[id]!==h.states[id]))this.render(true);
   }
   getCardSize(){return 7;}
-  static getConfigElement(){return document.createElement("stellantis-vehicle-card-editor");}
+  static getConfigElement(){return document.createElement("stellantis-bridge-vehicle-card-editor");}
   static getStubConfig(h){return {device:Object.values(h.entities||{}).find(e=>e.platform==="stellantis_bridge")?.device_id||""};}
   entity(key,domain="sensor"){const h=this._hass;return Object.values(h.entities||{}).find(e=>e.device_id===this.config.device&&e.platform==="stellantis_bridge"&&e.entity_id.startsWith(domain+".")&&(e.translation_key===key||e.unique_id?.endsWith("_"+key)||e.entity_id.endsWith("_"+key)))?.entity_id;}
   state(k,d){return this._hass.states[this.entity(k,d)];}
@@ -94,7 +94,7 @@ class StellantisVehicleCardEditor extends HTMLElement {
   set hass(h){this._hass=h;this.render();}
   render(){if(!this._hass||!this.config)return;const h=this._hass;const ids=[...new Set(Object.values(h.entities||{}).filter(e=>e.platform==="stellantis_bridge"&&e.device_id).map(e=>e.device_id))];this.replaceChildren();const select=document.createElement("select");select.style.width="100%";for(const id of ["",...ids]){const o=document.createElement("option");o.value=id;o.textContent=h.devices?.[id]?.name_by_user||h.devices?.[id]?.name||"Select vehicle";select.append(o);}select.value=this.config.device||"";select.onchange=()=>{this.config={...this.config,device:select.value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};this.append(select);}
 }
-if(!customElements.get("stellantis-vehicle-card"))customElements.define("stellantis-vehicle-card",StellantisVehicleCard);
-if(!customElements.get("stellantis-vehicle-card-editor"))customElements.define("stellantis-vehicle-card-editor",StellantisVehicleCardEditor);
+if(!customElements.get("stellantis-bridge-vehicle-card"))customElements.define("stellantis-bridge-vehicle-card",StellantisVehicleCard);
+if(!customElements.get("stellantis-bridge-vehicle-card-editor"))customElements.define("stellantis-bridge-vehicle-card-editor",StellantisVehicleCardEditor);
 window.customCards=window.customCards||[];
-if(!window.customCards.some(c=>c.type==="stellantis-vehicle-card"))window.customCards.push({type:"stellantis-vehicle-card",name:"Stellantis Vehicle Card",description:"Vehicle status and controls for Stellantis Bridge",preview:true});
+if(!window.customCards.some(c=>c.type==="stellantis-bridge-vehicle-card"))window.customCards.push({type:"stellantis-bridge-vehicle-card",name:"Stellantis Vehicle Card",description:"Vehicle status and controls for Stellantis Bridge",preview:true});
