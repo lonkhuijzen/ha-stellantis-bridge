@@ -97,7 +97,7 @@ class StellantisVehicleCardEditor extends HTMLElement {
 if(!customElements.get("stellantis-bridge-vehicle-card"))customElements.define("stellantis-bridge-vehicle-card",StellantisVehicleCard);
 if(!customElements.get("stellantis-bridge-vehicle-card-editor"))customElements.define("stellantis-bridge-vehicle-card-editor",StellantisVehicleCardEditor);
 window.customCards=window.customCards||[];
-if(!window.customCards.some(c=>c.type==="stellantis-bridge-vehicle-card"))window.customCards.push({type:"stellantis-bridge-vehicle-card",name:"Stellantis Vehicle Card",description:"Vehicle status and controls for Stellantis Bridge",preview:true});
+if(!window.customCards.some(c=>c.type==="stellantis-bridge-vehicle-card"))window.customCards.push({type:"stellantis-bridge-vehicle-card",name:"Stellantis Bridge Vehicle Card",description:"Vehicle status and controls for Stellantis Bridge",preview:true});
 
 
 class StellantisBridgeQuickCard extends StellantisVehicleCard {
