@@ -200,3 +200,19 @@ Thanks also to everyone contributing to these three projects. Your work has made
 The SSDP client is an external dependency. The PSA client is included in `custom_components/stellantis_bridge/stellantis_psa/`. The frontend is located in `custom_components/stellantis_bridge/frontend/` and is installed with the integration.
 
 The tests use simulated Stellantis responses, without live authentication or access to a real vehicle.
+
+
+## Quick Card
+
+Compact vehicle card with automatic vehicle image, charging status, state of charge and optional external charger metrics. Select the vehicle and charger entities in the visual editor. Charger metrics are set to zero when the connected vehicle value does not match.
+
+```yaml
+type: custom:stellantis-bridge-quick-card
+device: YOUR_DEVICE_ID
+connected_vehicle: sensor.connected_vehicle
+vehicle_value: Opel
+charging_power: sensor.charging_power
+session_energy: sensor.session_energy
+charging_current: sensor.charging_current
+navigation_path: /lovelace/auto
+```
