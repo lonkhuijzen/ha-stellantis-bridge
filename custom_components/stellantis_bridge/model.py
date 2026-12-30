@@ -276,7 +276,7 @@ def normalize(backend, raw, *, correction=True, compass=False):
             for program in rows(air["programs"])
         ]
         add("climate_control_schedule", "Climate control schedule",
-            len(programs), {**stamp(climate, air), "programs": programs})
+            len(programs), {**stamp(climate, air), "programs": programs, "supports_delete": backend == "psa"})
 
     legacy = {str(e.get("type")).lower(): e for e in rows(car.get("energy"))}
     current = {str(e.get("type")).lower(): e for e in rows(car.get("energies"))}
