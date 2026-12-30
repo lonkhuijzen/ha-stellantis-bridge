@@ -155,8 +155,9 @@ class StellantisBridgeQuickCardEditor extends StellantisVehicleCardEditor {
       if(!this._fields.has(key)){
         const label=document.createElement("label");label.style.cssText="display:block;margin-top:12px";
         const caption=document.createElement("span");label.append(caption);
-        const input=document.createElement(entity?"ha-entity-picker":"ha-textfield");
+        const input=document.createElement(entity?"ha-entity-picker":"input");
         input.style.width="100%";
+        if(!entity){input.type="text";input.style.cssText="display:block;width:100%;box-sizing:border-box;padding:12px;background:var(--secondary-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:4px;font:inherit";}
         if(entity)input.includeDomains=["sensor","input_select","input_text"];
         const change=e=>{const value=entity?e.detail?.value:input.value;if(typeof value!=="string"||value===(this.config[key]||""))return;this.config={...this.config,[key]:value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};
         input.addEventListener(entity?"value-changed":"change",change);label.append(input);this.append(label);
