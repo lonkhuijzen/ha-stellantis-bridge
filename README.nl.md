@@ -219,13 +219,13 @@ De tests gebruiken gesimuleerde Stellantis-antwoorden, zonder live aanmelding of
 
 ## QuickCard
 
-Compacte voertuigkaart met automatische voertuigafbeelding, laadstatus, accupercentage en optionele externe laadpaalgegevens. Selecteer het voertuig en de laadpaalentiteiten in de visuele editor. Laadpaalwaarden worden op nul gezet wanneer de aangesloten voertuigwaarde niet overeenkomt.
+Compacte voertuigkaart met automatische voertuigafbeelding, laadstatus, accupercentage en optionele externe laadpaalgegevens. Selecteer het voertuig en de laadpaalentiteiten in de visuele editor. Laadpaalwaarden worden op nul gezet wanneer de status van de aangesloten-voertuigsensor niet overeenkomt met de ingestelde laadtagnaam.
 
 ```yaml
 type: custom:stellantis-bridge-quick-card
 device: YOUR_DEVICE_ID
 connected_vehicle: sensor.connected_vehicle
-vehicle_value: Opel
+charging_tag_name: Opel
 charging_power: sensor.charging_power
 session_energy: sensor.session_energy
 charging_current: sensor.charging_current
