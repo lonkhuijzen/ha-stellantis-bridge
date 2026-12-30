@@ -92,7 +92,24 @@ class StellantisVehicleCard extends HTMLElement {
 class StellantisVehicleCardEditor extends HTMLElement {
   setConfig(c){this.config=c;this.render();}
   set hass(h){this._hass=h;this.render();}
-  render(){if(!this._hass||!this.config)return;const h=this._hass;const ids=[...new Set(Object.values(h.entities||{}).filter(e=>e.platform==="stellantis_bridge"&&e.device_id).map(e=>e.device_id))];this.replaceChildren();const select=document.createElement("select");select.style.width="100%";for(const id of ["",...ids]){const o=document.createElement("option");o.value=id;o.textContent=h.devices?.[id]?.name_by_user||h.devices?.[id]?.name||"Select vehicle";select.append(o);}select.value=this.config.device||"";select.onchange=()=>{this.config={...this.config,device:select.value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};this.append(select);}
+  render(){
+    if(!this._hass||!this.config)return;
+    const h=this._hass;
+    const ids=[...new Set(Object.values(h.entities||{}).filter(e=>e.platform==="stellantis_bridge"&&e.device_id).map(e=>e.device_id))];
+    if(!this._vehicleSelect){
+      const select=document.createElement("select");select.style.width="100%";
+      select.onchange=()=>{this.config={...this.config,device:select.value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};
+      this._vehicleSelect=select;this.append(select);
+    }
+    const select=this._vehicleSelect;
+    const options=["",...ids].map(id=>[id,h.devices?.[id]?.name_by_user||h.devices?.[id]?.name||"Select vehicle"]);
+    const signature=JSON.stringify(options);
+    if(signature!==this._vehicleOptions){
+      this._vehicleOptions=signature;
+      select.replaceChildren(...options.map(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o;}));
+    }
+    if(select.value!==(this.config.device||""))select.value=this.config.device||"";
+  }
 }
 if(!customElements.get("stellantis-bridge-vehicle-card"))customElements.define("stellantis-bridge-vehicle-card",StellantisVehicleCard);
 if(!customElements.get("stellantis-bridge-vehicle-card-editor"))customElements.define("stellantis-bridge-vehicle-card-editor",StellantisVehicleCardEditor);
@@ -132,14 +149,24 @@ class StellantisBridgeQuickCardEditor extends StellantisVehicleCardEditor {
     super.render();
     const nl=(this._hass.language||"").startsWith("nl");
     const fields=[["connected_vehicle","Aangesloten voertuig","Connected vehicle"],["vehicle_value","Voertuigwaarde","Vehicle value"],["charging_power","Laadvermogen (W)","Charging power (W)"],["session_energy","Sessie-energie (kWh)","Session energy (kWh)"],["charging_current","Laadstroom (A)","Charging current (A)"],["navigation_path","Navigatiepad","Navigation path"]];
+    this._fields??=new Map();
     for(const [key,a,b] of fields){
-      const label=document.createElement("label");label.style.cssText="display:block;margin-top:12px";label.textContent=nl?a:b;
       const entity=!["vehicle_value","navigation_path"].includes(key);
-      const input=document.createElement(entity?"ha-entity-picker":"ha-textfield");
-      input.style.width="100%";input.hass=this._hass;input.value=this.config[key]||"";
-      if(entity)input.includeDomains=["sensor","input_select","input_text"];
-      const change=e=>{const value=entity?e.detail?.value:input.value;if(typeof value!=="string")return;this.config={...this.config,[key]:value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};
-      input.addEventListener(entity?"value-changed":"change",change);label.append(input);this.append(label);
+      if(!this._fields.has(key)){
+        const label=document.createElement("label");label.style.cssText="display:block;margin-top:12px";
+        const caption=document.createElement("span");label.append(caption);
+        const input=document.createElement(entity?"ha-entity-picker":"ha-textfield");
+        input.style.width="100%";
+        if(entity)input.includeDomains=["sensor","input_select","input_text"];
+        const change=e=>{const value=entity?e.detail?.value:input.value;if(typeof value!=="string"||value===(this.config[key]||""))return;this.config={...this.config,[key]:value};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:true,composed:true}));};
+        input.addEventListener(entity?"value-changed":"change",change);label.append(input);this.append(label);
+        this._fields.set(key,{input,caption,configuredValue:undefined});
+      }
+      const field=this._fields.get(key);
+      if(field.caption.textContent!==(nl?a:b))field.caption.textContent=nl?a:b;
+      const value=this.config[key]||"";
+      if(field.configuredValue!==value){field.configuredValue=value;if(field.input.value!==value)field.input.value=value;}
+      if(entity)field.input.hass=this._hass;
     }
   }
 }
