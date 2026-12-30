@@ -51,9 +51,25 @@ device: <Home Assistant device ID>
 De wekknop staat rechtsboven. De onderste bedieningsknoppen openen afzonderlijke panelen voor Slot, Lichten, Claxon, Laadschema en Klimaatschema, afhankelijk van de voertuigondersteuning.
 
 - **Slot:** actuele status en een contextafhankelijke knop Vergrendelen of Ontgrendelen.
+
+  <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/4b6c4a69-0403-4adf-9bb9-d48f04c591eb" />
+
+
 - **Lichten en Claxon:** afzonderlijke activeringsknoppen; het openen van het paneel verstuurt geen commando.
+
+  <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/4d275bb6-dec7-4e5c-972d-4deef1698f19" />
+  <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/18e8af02-e04c-41fe-83bd-0f58e2dc2f1f" />
+
+
+
 - **Laadschema:** starttijd aanpassen en opslaan.
+
+  <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/7ccf2b9c-a696-46e1-aa6e-f5a7602e0ff9" />
+
 - **Klimaatschema:** programma's in- en uitschakelen, tijden en weekdagen wijzigen, programma's toevoegen (maximaal vier) of bij PSA verwijderen. Wijzigingen worden pas bij Opslaan verstuurd.
+
+  <img width="362" height="359" alt="image" src="https://github.com/user-attachments/assets/81fcfd0c-4c2c-4f87-a607-c399019be265" />
+
 - Acties tonen een laadindicator en tijdelijke succes- of foutfeedback zonder wijziging van de knopafmetingen.
 
 Toevoegen is bevestigd voor SSDP; verwijderen is bevestigd voor PSA. De prullenbak is uitsluitend beschikbaar bij PSA. SSDP-programma's kunnen worden gedeactiveerd.
