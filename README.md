@@ -1,116 +1,114 @@
 # Stellantis Bridge
 
-Home Assistant-integratie voor **Jeep 2.0 (SSDP EU)** en **MyOpel (PSA Nederland)**, met één genormaliseerd voertuigdatamodel en een geïntegreerde Lovelace-voertuigkaart. Meerdere voertuigen en beide accounts kunnen tegelijkertijd worden gebruikt.
+[English](README.md) | [Nederlands](README.nl.md)
 
-## Functionaliteit
+Home Assistant integration for **Jeep 2.0 (SSDP EU)** and **MyOpel (PSA Netherlands)**, with a unified vehicle data model and an integrated Lovelace vehicle card. Multiple vehicles and both accounts can be used simultaneously.
 
-| Functie | Jeep (SSDP) | Opel (PSA) |
+## Features
+
+| Feature | Jeep (SSDP) | Opel (PSA) |
 |---|---|---|
-| Voertuigtelemetrie en GPS | Ja | Ja |
-| Voertuigafbeelding en metadata | Ja | Ja |
-| Accu, bereik en laadstatus | Ja | Ja |
-| Direct en uitgesteld laden | Ja | Ja |
-| Starttijd uitgesteld laden | Ja | Ja |
-| Directe klimaatregeling | Ja | Ja |
-| Klimaatprogramma's bekijken en wijzigen | Ja | Ja |
-| Voertuig wekken | Ja | Ja |
-| Centrale vergrendeling bedienen | Ja | — |
-| Lichten en claxon activeren | Ja | — |
-| Onderhoudsinformatie | Indien beschikbaar | Indien beschikbaar |
+| Vehicle telemetry and GPS | Yes | Yes |
+| Vehicle image and metadata | Yes | Yes |
+| Battery, range and charging status | Yes | Yes |
+| Immediate and deferred charging | Yes | Yes |
+| Deferred charging start time | Yes | Yes |
+| Direct climate control | Yes | Yes |
+| View and edit climate programs | Yes | Yes |
+| Vehicle wake-up | Yes | Yes |
+| Central locking | Yes | — |
+| Activate lights and horn | Yes | — |
+| Maintenance information | When available | When available |
 
-De beschikbare sensoren zijn afhankelijk van de telemetrie en uitrusting van het voertuig. Rittenhistorie is niet opgenomen.
+Available sensors depend on vehicle telemetry and equipment. Trip history is not included.
 
-## Geïntegreerde Lovelace-kaart
+## Integrated Lovelace card
 
 <img width="805" height="914" alt="image" src="https://github.com/user-attachments/assets/6824f33f-a05b-4cc5-92ae-41e065e7c2a1" />
 
+The **Stellantis Vehicle Card** is automatically registered by the integration. No separate frontend installation or manual resource configuration is required.
 
-De **Stellantis Vehicle Card** wordt automatisch geregistreerd door de integratie. Een afzonderlijke frontendinstallatie of handmatige resourceconfiguratie is niet nodig.
+Add the card through the dashboard editor and select the vehicle. The card automatically discovers the associated entities and displays only available features.
 
-Voeg de kaart toe via de dashboardeditor en selecteer het voertuig. De kaart ontdekt de bijbehorende entiteiten automatisch en toont uitsluitend beschikbare functies.
-
-YAML-configuratie:
+YAML configuration:
 
 ```yaml
 type: custom:stellantis-vehicle-card
 device: <Home Assistant device ID>
 ```
 
-### Weergave
+### Display
 
-- Voertuignaam, aandrijving en voertuigafbeelding.
-- Accupercentage en elektrisch bereik, brandstofniveau en brandstofbereik indien beschikbaar.
-- Laadsnelheid tijdens actief laden.
-- Actuele laad- en klimaatstatus met directe schakelaars.
-- Locatie op een geïntegreerde Home Assistant-kaart.
-- Kilometerstand, buiten- en accutemperatuur, resterende energie en onderhoudsinformatie indien beschikbaar.
-- Klikbare sensorwaarden voor de standaard Home Assistant-entiteitsdetails.
+- Vehicle name, powertrain and vehicle image.
+- Battery percentage and electric range, fuel level and fuel range when available.
+- Charging speed while actively charging.
+- Current charging and climate status with direct switches.
+- Location on an integrated Home Assistant map.
+- Odometer, outside and battery temperatures, remaining energy and maintenance information when available.
+- Clickable sensor values opening the standard Home Assistant entity details.
 
-### Bediening
+### Controls
 
-De wekknop staat rechtsboven. De onderste bedieningsknoppen openen afzonderlijke panelen voor Slot, Lichten, Claxon, Laadschema en Klimaatschema, afhankelijk van de voertuigondersteuning.
+The wake-up button is in the upper-right corner. The bottom controls open separate panels for Lock, Lights, Horn, Charging schedule and Climate schedule, depending on vehicle support.
 
-- **Slot:** actuele status en een contextafhankelijke knop Vergrendelen of Ontgrendelen.
+- **Lock:** current status and a context-sensitive Lock or Unlock button.
 
   <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/4b6c4a69-0403-4adf-9bb9-d48f04c591eb" />
 
-
-- **Lichten en Claxon:** afzonderlijke activeringsknoppen; het openen van het paneel verstuurt geen commando.
+- **Lights and Horn:** separate activation buttons; opening the panel does not send a command.
 
   <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/4d275bb6-dec7-4e5c-972d-4deef1698f19" />
   <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/18e8af02-e04c-41fe-83bd-0f58e2dc2f1f" />
 
-
-
-- **Laadschema:** starttijd aanpassen en opslaan.
+- **Charging schedule:** edit and save the start time.
 
   <img width="362" height="165" alt="image" src="https://github.com/user-attachments/assets/7ccf2b9c-a696-46e1-aa6e-f5a7602e0ff9" />
 
-- **Klimaatschema:** programma's in- en uitschakelen, tijden en weekdagen wijzigen, programma's toevoegen (maximaal vier) of bij PSA verwijderen. Wijzigingen worden pas bij Opslaan verstuurd.
+- **Climate schedule:** enable or disable programs, edit times and weekdays, add programs (up to four), or remove programs on PSA. Changes are sent only when Save is pressed.
 
   <img width="362" height="359" alt="image" src="https://github.com/user-attachments/assets/81fcfd0c-4c2c-4f87-a607-c399019be265" />
 
-- Acties tonen een laadindicator en tijdelijke succes- of foutfeedback zonder wijziging van de knopafmetingen.
+- Actions display a loading indicator and temporary success or failure feedback without changing button dimensions.
 
-Toevoegen is bevestigd voor SSDP; verwijderen is bevestigd voor PSA. De prullenbak is uitsluitend beschikbaar bij PSA. SSDP-programma's kunnen worden gedeactiveerd.
+Adding programs has been confirmed for SSDP; deleting programs has been confirmed for PSA. The delete button is available only for PSA. SSDP programs can be disabled.
 
-## Backend en gegevensmodel
+## Backend and data model
 
-De integratie gebruikt py-stellantis-ssdp voor Jeep en een meegeleverde PSA-client voor Opel. Jeep SPACE levert aanvullende voertuigmetadata; Opel gebruikt de PSA-voertuiggegevens en servicerechten. Opel-onderhoudsinformatie wordt ook via de afzonderlijke maintenance-link opgehaald.
+The integration uses py-stellantis-ssdp for Jeep and a bundled PSA client for Opel. Jeep SPACE provides additional vehicle metadata; Opel uses PSA vehicle data and service rights. Opel maintenance information is also retrieved through the separate maintenance link.
 
-Beide adapters leveren hun oorspronkelijke telemetrie aan hetzelfde normalisatiemodel. De VIN bepaalt de identiteit van apparaat en entiteiten. Entiteiten worden dynamisch aangemaakt wanneer ondersteunde bronvelden beschikbaar komen. Ontbrekende waarden worden niet naar nul omgerekend.
+Both adapters provide their original telemetry to the same normalization model. The VIN determines device and entity identity. Entities are created dynamically when supported source fields become available. Missing values are not converted to zero.
 
-Het gegevensmodel omvat:
+The data model includes:
 
-- Hoogspanningsaccu: laadpercentage, capaciteit, restenergie, temperatuur en beschikbare gezondheidswaarden.
-- 12V-accu: niveau en spanning indien beschikbaar.
-- Elektrisch en brandstofbereik, brandstofniveau, laadstatus, laadmodus, laadkabel, laadsnelheid en laadschema.
-- Klimaatstatus en programma's.
-- Kilometerstand, snelheid, contactstatus, beweging, daglicht en omgevingstemperatuur.
-- Portieren, ramen, achterklep, motorkap, vergrendeling en bandengegevens indien beschikbaar.
-- Onderhoudsafstand en dagen tot onderhoud.
-- GPS, voertuigafbeelding, platform, aandrijving, koppeling en ondersteunde functies of diensten.
+- High-voltage battery: state of charge, capacity, remaining energy, temperature and available health metrics.
+- 12V battery: level and voltage when available.
+- Electric and fuel range, fuel level, charging status, charging mode, charging cable, charging speed and charging schedule.
+- Climate status and programs.
+- Odometer, speed, ignition status, movement, daylight and ambient temperature.
+- Doors, windows, tailgate, bonnet, locking and tire data when available.
+- Distance and days until maintenance.
+- GPS, vehicle image, platform, powertrain, association and supported features or services.
 
-Technische entiteits-ID's zijn Engelstalig; zichtbare namen volgen de taal van Home Assistant. Bronwaarden en tijdstempels blijven waar van toepassing beschikbaar als attributen. De volledige bronrespons blijft beschikbaar in diagnostiek.
+Technical entity IDs are in English; display names follow the Home Assistant language. Source values and timestamps remain available as attributes where applicable. The complete source response remains available in diagnostics.
 
-Laadstatussen worden genormaliseerd naar onder andere `InProgress`, `Finished` en `Delayed`. Reguliere polling leest de laatst bekende cloudstatus en wekt de auto niet.
+Charging statuses are normalized to values including `InProgress`, `Finished` and `Delayed`. Regular polling reads the last known cloud status and does not wake the vehicle.
 
-### Accucorrectie
+### Battery correction
 
-Capaciteit en restenergie worden weergegeven in kWh; `raw_wh` bewaart de bronwaarde in Wh. MyOpel heeft een lokale, per voertuig opgeslagen correctieschakelaar die wisselt tussen factor 1,343 en 1. Jeep gebruikt factor 1.
+Capacity and remaining energy are displayed in kWh; `raw_wh` preserves the source value in Wh. MyOpel has a local, per-vehicle correction switch that toggles between a factor of 1.343 and 1. Jeep uses a factor of 1.
 
-## Remote bediening
+## Remote controls
 
-Remote bediening vereist afzonderlijke autorisatie per voertuig via **Instellingen → Apparaten & diensten → Stellantis Bridge → Configureren**.
+Remote controls require separate authorization for each vehicle through **Settings → Devices & services → Stellantis Bridge → Configure**.
 
-- Jeep gebruikt het SSDP Remote-kanaal met SMS-registratie en de pincode van de voertuigapp.
-- Opel gebruikt MQTT via TLS naar `mwa.mpsa.com:8885`, zonder lokale MQTT-broker. Registratie kan via SMS of een bestaande compatibele `opel_otp.json`-registratie. Verwijder het tijdelijke bestand na import en gebruik de registratie niet tegelijkertijd vanuit andere clients.
+- Jeep uses the SSDP Remote channel with SMS registration and the vehicle app PIN.
+- Opel uses MQTT over TLS to `mwa.mpsa.com:8885`, without a local MQTT broker. Registration is possible through SMS or an existing compatible `opel_otp.json` registration. Remove the temporary file after importing it and do not use the registration simultaneously from other clients.
 
-### Laden
+### Charging
 
-De schakelaar `switch.<vehicle>_charging` vraagt direct laden aan wanneer deze wordt ingeschakeld. Uitschakelen selecteert uitgesteld laden. Dit is geen permanente laadblokkering en bedient de laadpaal niet. De actuele laadstatus is afzonderlijk beschikbaar.
+The `switch.<vehicle>_charging` switch requests immediate charging when turned on. Turning it off selects deferred charging. This is not a permanent charging lockout and does not control the charging station. The current charging status is available separately.
 
-De uitgestelde starttijd staat als attribuut `delayed_charging_start` op de schakelaar en kan worden gewijzigd via:
+The deferred start time is available as the `delayed_charging_start` attribute on the switch and can be changed through:
 
 ```yaml
 action: stellantis_bridge.set_delayed_charging_start
@@ -119,13 +117,13 @@ data:
   start: "23:00"
 ```
 
-Bij Opel wordt de laadmodus samen met de starttijd verstuurd. De cloudstatus kan achterlopen.
+For Opel, the charging mode is sent together with the start time. Cloud status may lag behind.
 
-### Klimaatregeling
+### Climate control
 
-De schakelaar `switch.<vehicle>_climate_control` bedient de directe klimaatregeling. De sensor `sensor.<vehicle>_climate_control_status` toont de status.
+The `switch.<vehicle>_climate_control` switch controls direct climate operation. The `sensor.<vehicle>_climate_control_status` sensor displays the status.
 
-De sensor `sensor.<vehicle>_climate_control_schedule` bevat de programma's in het attribuut `programs`. Elk programma heeft een slotnummer, actieve status, starttijd en weekdagen. De sensorwaarde geeft het aantal programma's aan.
+The `sensor.<vehicle>_climate_control_schedule` sensor contains the programs in its `programs` attribute. Each program has a slot number, enabled status, start time and weekdays. The sensor value indicates the number of programs.
 
 ```yaml
 action: stellantis_bridge.set_climate_control_schedule
@@ -142,71 +140,59 @@ data:
       days: [Wed, Fri]
 ```
 
-De service accepteert maximaal vier unieke slots. Bij PSA mag de lijst leeg zijn; bij SSDP moeten bestaande slots behouden blijven. Bij PSA worden ontbrekende slots als lege programma's gecodeerd; bij SSDP wordt de lijst rechtstreeks verstuurd. De directe klimaatinstelling blijft bij het wijzigen van programma's behouden. SSDP weigert het verwijderen van bestaande slots; PSA ondersteunt verwijdering.
+The service accepts up to four unique slots. For PSA, the list may be empty; for SSDP, existing slots must be retained. PSA encodes omitted slots as empty programs; SSDP sends the list directly. The direct climate setting is preserved when editing programs. SSDP rejects deletion of existing slots; PSA supports deletion.
 
-### Overige acties
+### Other actions
 
-- `button.<vehicle>_wake_up`: SSDP Wakeup of PSA-statusverzoek, gevolgd door telemetrieverversing.
-- `lock.<vehicle>_doors`: centrale vergrendeling via de standaard Home Assistant lock-acties (SSDP).
-- `button.<vehicle>_lights` en `button.<vehicle>_horn`: tijdelijke activering via `button.press` (SSDP).
+- `button.<vehicle>_wake_up`: SSDP Wakeup or PSA status request, followed by a telemetry refresh.
+- `lock.<vehicle>_doors`: central locking through standard Home Assistant lock actions (SSDP).
+- `button.<vehicle>_lights` and `button.<vehicle>_horn`: temporary activation through `button.press` (SSDP).
 
-Remote opdrachten worden per voertuig geserialiseerd. Een timeout betekent dat de uitkomst onbekend is; een opdracht wordt niet automatisch opnieuw verstuurd.
+Remote commands are serialized per vehicle. A timeout means the outcome is unknown; commands are not automatically retried.
 
-## Installatie
+## Installation
 
-Kopieer bij handmatige installatie de map `custom_components/stellantis_bridge` naar de gelijknamige map onder de Home Assistant-configuratiemap en herstart Home Assistant.
+For manual installation, copy the `custom_components/stellantis_bridge` directory to the corresponding directory under the Home Assistant configuration directory and restart Home Assistant.
 
 ## Home Assistant Marketplace
 
-Voor Home Assistant 2026.12.3 of nieuwer. De Marketplace kan alleen openbare
-GitHub-repositories ophalen. Zolang deze repository privé is, werkt toevoegen
-via een link niet. Opname in de centrale catalogus is een aparte stap.
+For Home Assistant 2026.12.3 or later. The Marketplace can only retrieve public GitHub repositories. Adding by link will not work while this repository is private. Inclusion in the central catalog is a separate step.
 
-Zodra de repository openbaar is:
+Once the repository is public:
 
-1. Open **Instellingen → Marketplace → Toevoegen via link** en koppel GitHub indien nodig.
-2. Voer `lonkhuijzen/ha-stellantis-bridge` in en kies **Toevoegen**. Kies als type **Integratie** als de Marketplace daarom vraagt.
-3. Open **Stellantis Bridge**, installeer de integratie en volg de melding over herstarten.
+1. Open **Settings → Marketplace → Add via link** and connect GitHub if required.
+2. Enter `lonkhuijzen/ha-stellantis-bridge` and select **Add**. Choose **Integration** as the type if prompted.
+3. Open **Stellantis Bridge**, install the integration and follow the restart prompt.
 
+## Configuration
 
-## Configuratie
+1. Open **Settings → Devices & services → Add integration → Stellantis Bridge**.
+2. Select **Jeep 2.0**. Enter your email address and password. Select the Jeep and polling interval.
+   The integration stores the SSDP session without the account password.
+3. Add Stellantis Bridge again for **MyOpel**. The PSA library automatically selects the Dutch MyOpel profile. Paste a new, single-use OAuth code for MyOpel Netherlands. You can use the [Stellantis OAuth Helper](https://stelloauth.tollet.me/) for this. This is an external service. The integration does not call that service itself.
+   The code is exchanged directly with the MyOpel token server.
+   Alternatively, use the MyOpel login link in the form and paste the full callback URL from the same session. When a full URL is supplied, the library also validates the redirect and OAuth state.
+   Then select the vehicle and polling interval.
 
-1. Open **Instellingen → Apparaten & diensten → Integratie toevoegen → Stellantis Bridge**.
-2. Kies **Jeep 2.0**. Vul e-mailadres en wachtwoord in. Kies de Jeep en het interval.
-   De integratie bewaart bij aanmelding de SSDP-sessie zonder accountwachtwoord.
-3. Voeg Stellantis Bridge opnieuw toe voor **MyOpel**. De PSA-library selecteert het Nederlandse
-   MyOpel-profiel automatisch. Plak een nieuwe, eenmalige OAuth-code voor
-   MyOpel Nederland. Hiervoor kun je de [Stellantis OAuth Helper](https://stelloauth.tollet.me/)
-   gebruiken. Dit is een externe dienst. De integratie roept die dienst zelf niet aan.
-   De code wordt rechtstreeks bij de MyOpel-tokenserver ingewisseld.
-   Als alternatief kun je de aanmeldlink van MyOpel in het formulier gebruiken
-   en de volledige terugkeer-URL van diezelfde sessie plakken. Bij een volledige
-   URL controleert de library ook de redirect en de OAuth-state.
-   Kies daarna het voertuig en het interval.
+Home Assistant stores personal session tokens in the configuration entry.
+Shared MyOpel app credentials are included in the bundled PSA library.
+Protect the configuration directory and backups. The tracker may accumulate location history.
+The API clients refresh tokens. If a session expires or is rejected, signing in again through Home Assistant is required. By default, the Jeep is polled every 300 seconds and the Opel every 60 seconds. Polling reads the latest cloud status and does not wake the vehicle.
 
-Home Assistant bewaart de persoonlijke sessietokens in de configuratie-entry.
-De gedeelde MyOpel-appgegevens zitten in de meegeleverde PSA-library.
-Bescherm de configuratiemap en back-ups. De tracker kan locatiegeschiedenis opbouwen.
-De API-clients vernieuwen tokens. Bij een verlopen of geweigerde sessie is opnieuw
-aanmelden via Home Assistant nodig. Standaard wordt de Jeep elke 300 seconden en
-de Opel elke 60 seconden uitgelezen. Polling leest de laatste cloudstatus en wekt de auto niet.
+## Diagnostics and privacy
 
+The diagnostics export includes source telemetry, normalized data and registered entity IDs, including disabled entities. Check vehicle data, locations and custom names before sharing diagnostics.
 
-## Diagnostiek en privacy
+Session tokens and remote authorization data are stored locally in the configuration entry. Protect the configuration directory and backups. Disabling remote authorization removes the local authorization but does not revoke registration with Stellantis.
 
-De diagnostiekexport bevat brontelemetrie, genormaliseerde gegevens en geregistreerde entiteits-ID's, inclusief uitgeschakelde entiteiten. Controleer voertuiggegevens, locaties en zelfgekozen namen voordat je diagnostiek deelt.
+## Acknowledgements
 
-Sessietokens en remote-autorisatiegegevens worden lokaal in de configuratie-entry opgeslagen. Bescherm de configuratiemap en back-ups. Het uitschakelen van remote-autorisatie verwijdert de lokale autorisatie, maar trekt de registratie bij Stellantis niet in.
+Thanks to [@blind-oracle](https://github.com/blind-oracle) for developing and maintaining py-stellantis-ssdp and hass-uconnect, and to [@andreadegiovine](https://github.com/andreadegiovine) for homeassistant-stellantis-vehicles.
 
-## Dankwoord
+Thanks also to everyone contributing to these three projects. Your work has made the development of Stellantis Bridge possible.
 
-Dank aan [@blind-oracle](https://github.com/blind-oracle) voor het ontwikkelen en onderhouden van py-stellantis-ssdp en hass-uconnect, en aan [@andreadegiovine](https://github.com/andreadegiovine) voor homeassistant-stellantis-vehicles.
+## Source code and tests
 
-Ook dank aan iedereen die aan deze drie projecten bijdraagt. Jullie werk heeft de ontwikkeling van Stellantis Bridge mogelijk gemaakt.
+The SSDP client is an external dependency. The PSA client is included in `custom_components/stellantis_bridge/stellantis_psa/`. The frontend is located in `custom_components/stellantis_bridge/frontend/` and is installed with the integration.
 
-
-## Broncode en tests
-
-De SSDP-client is een externe dependency. De PSA-client is opgenomen in `custom_components/stellantis_bridge/stellantis_psa/`. De frontend staat in `custom_components/stellantis_bridge/frontend/` en wordt met de integratie geïnstalleerd.
-
-De tests gebruiken gesimuleerde Stellantis-antwoorden, zonder live aanmelding of toegang tot een echt voertuig.
+The tests use simulated Stellantis responses, without live authentication or access to a real vehicle.
