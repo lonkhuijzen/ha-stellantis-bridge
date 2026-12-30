@@ -35,7 +35,7 @@ Voeg de kaart toe via de dashboardeditor en selecteer het voertuig. De kaart ont
 YAML-configuratie:
 
 ```yaml
-type: custom:stellantis-vehicle-card
+type: custom:stellantis-bridge-vehicle-card
 device: <Home Assistant device ID>
 ```
 
