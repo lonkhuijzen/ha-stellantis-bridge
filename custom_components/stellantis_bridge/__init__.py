@@ -15,7 +15,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 import voluptuous as vol
 from homeassistant.helpers import config_validation as cv
-from .remote import RemoteError, set_climate_control_schedule, set_vehicle_remote, set_charging_time
+from .remote import RemoteError, set_raw_climate_schedule, set_climate_control_schedule, set_vehicle_remote, set_charging_time
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -262,7 +262,10 @@ async def async_setup(hass, config):
             raise HomeAssistantError("Vehicle remote unavailable")
         async with co.remote_lock:
             try:
-                await set_climate_control_schedule(co, call.data["programs"])
+                if call.service == "test_raw_climate_schedule":
+                    await set_raw_climate_schedule(co, call.data["programs"])
+                else:
+                    await set_climate_control_schedule(co, call.data["programs"])
             except RemoteError as err:
                 raise HomeAssistantError(str(err)) from None
             except Exception:
@@ -271,6 +274,9 @@ async def async_setup(hass, config):
             hass.loop.call_later(15, lambda: hass.async_create_task(co.async_request_refresh()))
 
     hass.services.async_register(DOMAIN, "set_climate_control_schedule", write_schedule,
+        schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
+                           vol.Required("programs"): list}))
+    hass.services.async_register(DOMAIN, "test_raw_climate_schedule", write_schedule,
         schema=vol.Schema({vol.Required("entity_id"): cv.entity_id,
                            vol.Required("programs"): list}))
     async def write_charging_time(call):
