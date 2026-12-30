@@ -30,10 +30,12 @@ class StellantisVehicleCard extends HTMLElement {
     if(!this.mapFrame)return;
     const mount=this.shadowRoot.getElementById("map");
     if(!mount||!this.sameMapView(this.mapFrame)){this.resetMapFrame();return;}
-    const {canvas,x,y,width,height,credit,radius,chrome}=this.mapFrame;
+    const {canvas,x,y,width,height,credit,radius,chrome,geometry}=this.mapFrame;
+    if(Math.abs(mount.getBoundingClientRect().width-geometry.mountWidth)>1){this.resetMapFrame();return;}
     const preview=document.createElement("div");
     preview.className="map-preview";
-    preview.style.borderRadius=radius;
+    preview.style.cssText=`inset:auto;left:${geometry.left}px;top:${geometry.top}px;width:${geometry.width}px;height:${geometry.height}px;border-radius:${radius};`;
+    mount.style.minHeight=`${geometry.mountHeight}px`;
     preview.setAttribute("aria-hidden","true");
     preview.inert=true;
     const marker=document.createElement("ha-entity-marker");
@@ -60,7 +62,7 @@ class StellantisVehicleCard extends HTMLElement {
 
   hideMapPreview(){
     clearTimeout(this.previewTimeout);
-    this.mapPreview?.remove();
+    if(this.mapPreview){this.mapPreview.parentElement?.style.removeProperty("min-height");this.mapPreview.remove();}
     this.mapFrame?.canvas.remove();
     this.mapPreview=null;
   }
@@ -123,7 +125,14 @@ class StellantisVehicleCard extends HTMLElement {
         if(!ctx.getImageData(0,0,1,1).data[3])return;
       }catch{return;}
       const credit=layer.querySelector(".maplibregl-ctrl-attrib-inner")?.textContent||"";
-      const radius=getComputedStyle(layer).borderRadius;
+      const mount=this.shadowRoot.getElementById("map");
+      const outer=mount.getBoundingClientRect();
+      const geometry={left:rect.left-outer.left-mount.clientLeft,top:rect.top-outer.top-mount.clientTop,width:rect.width,height:rect.height,mountWidth:outer.width,mountHeight:outer.height};
+      let radius="0px";
+      for(let node=source;node&&node!==mount;node=node.parentElement||node.getRootNode()?.host){
+        const style=getComputedStyle(node),bounds=node.getBoundingClientRect();
+        if(Math.abs(bounds.width-rect.width)<1&&Math.abs(bounds.height-rect.height)<1&&style.borderRadius!=="0px") {radius=style.borderRadius;break;}
+      }
       const chrome=[];
       // Preserve the actual rendered control geometry and styling, not guessed offsets.
       const copy=(node)=>{
@@ -144,7 +153,7 @@ class StellantisVehicleCard extends HTMLElement {
           chrome.push(clone);
         }catch{/* Use the existing preview controls if native controls cannot be copied. */ }
       }
-      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius:radius==="0px"?"12px":radius,chrome};
+      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius,chrome,geometry};
     });
     this.drawObserver=observer;
     observer.observe(layer,{attributes:true,attributeFilter:["class"]});
