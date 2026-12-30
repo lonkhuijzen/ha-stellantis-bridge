@@ -35,7 +35,7 @@ Add the card through the dashboard editor and select the vehicle. The card autom
 YAML configuration:
 
 ```yaml
-type: custom:stellantis-vehicle-card
+type: custom:stellantis-bridge-vehicle-card
 device: <Home Assistant device ID>
 ```
 
