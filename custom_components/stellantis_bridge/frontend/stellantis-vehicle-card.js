@@ -1,26 +1,42 @@
 class StellantisVehicleCard extends HTMLElement {
   vehiclePicture(image){
-    if(image&&this._croppedSource!==image){
-      this._croppedSource=image;this._croppedImage=null;
-      const source=new Image();
-      source.onload=()=>{
-        if(this._croppedSource!==image)return;
-        try{
-          const w=source.naturalWidth,h=source.naturalHeight;
-          const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
-          const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(source,0,0);
-          const pixels=ctx.getImageData(0,0,w,h).data;
-          let left=w,right=-1,top=h,bottom=-1;
-          for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>16){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
-          if(right<left||bottom<top)return;
-          const cropped=document.createElement("canvas");cropped.width=right-left+1;cropped.height=bottom-top+1;
-          cropped.getContext("2d").drawImage(source,left,top,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
-          this._croppedImage=cropped.toDataURL("image/png");this.render();
-        }catch(e){/* Keep original image if pixel access is unavailable. */}
-      };
-      source.src=image;
+    if(!image)return image;
+    const entity=this.state("vehicle","image");
+    const key=JSON.stringify([this._hass?.user?.id,this.config.device,entity?.entity_id,entity?.attributes?.image_last_updated||entity?.state]);
+    const cache=StellantisVehicleCard.pictureCache??=new Map();
+    if(this._pictureKey!==key){this._pictureKey=key;this._picturePending=null;}
+    let entry=cache.get(key);
+    if(!entry){
+      entry={picture:null,promise:null};
+      cache.set(key,entry);
+      if(cache.size>32)cache.delete(cache.keys().next().value);
+      entry.promise=new Promise(resolve=>{
+        const source=new Image();
+        source.onload=()=>{
+          try{
+            const w=source.naturalWidth,h=source.naturalHeight;
+            const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+            const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(source,0,0);
+            const pixels=ctx.getImageData(0,0,w,h).data;
+            let left=w,right=-1,top=h,bottom=-1;
+            for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>16){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+            if(right>=left&&bottom>=top){
+              const cropped=document.createElement("canvas");cropped.width=right-left+1;cropped.height=bottom-top+1;
+              cropped.getContext("2d").drawImage(source,left,top,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
+              entry.picture=cropped.toDataURL("image/png");
+            }
+          }catch{}
+          resolve();
+        };
+        source.onerror=()=>{cache.delete(key);resolve();};
+        source.src=image;
+      });
     }
-    return this._croppedSource===image?this._croppedImage||image:image;
+    if(!entry.picture&&this._picturePending!==entry){
+      this._picturePending=entry;
+      entry.promise.then(()=>{if(this._pictureKey===key&&entry.picture)this.render();});
+    }
+    return entry.picture||image;
   }
 
   constructor(){super();this.attachShadow({mode:"open"});this.open="";this.busy=false;}
