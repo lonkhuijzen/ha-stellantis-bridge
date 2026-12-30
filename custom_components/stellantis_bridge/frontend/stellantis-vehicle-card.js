@@ -52,7 +52,7 @@ class StellantisVehicleCard extends HTMLElement {
     preview.append(canvas,marker);
     Promise.resolve(marker.updateComplete).then(()=>{
       const icon=marker.shadowRoot?.querySelector("ha-icon,ha-state-icon");
-      if(icon)icon.style.translate="0 -2px";
+      if(icon)icon.style.translate="0 -3px";
     });
     if(chrome?.length){for(const node of chrome)preview.append(node.cloneNode(true));}else preview.append(controls,attribution);
     mount.append(preview);
