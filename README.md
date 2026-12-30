@@ -204,13 +204,13 @@ The tests use simulated Stellantis responses, without live authentication or acc
 
 ## Quick Card
 
-Compact vehicle card with automatic vehicle image, charging status, state of charge and optional external charger metrics. Select the vehicle and charger entities in the visual editor. Charger metrics are set to zero when the connected vehicle value does not match.
+Compact vehicle card with automatic vehicle image, charging status, state of charge and optional external charger metrics. Select the vehicle and charger entities in the visual editor. Charger metrics are set to zero when the connected vehicle sensor state does not match the configured charging tag name.
 
 ```yaml
 type: custom:stellantis-bridge-quick-card
 device: YOUR_DEVICE_ID
 connected_vehicle: sensor.connected_vehicle
-vehicle_value: Opel
+charging_tag_name: Opel
 charging_power: sensor.charging_power
 session_energy: sensor.session_energy
 charging_current: sensor.charging_current
