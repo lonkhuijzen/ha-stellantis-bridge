@@ -30,7 +30,7 @@ class StellantisVehicleCard extends HTMLElement {
     if(!this.mapFrame)return;
     const mount=this.shadowRoot.getElementById("map");
     if(!mount||!this.sameMapView(this.mapFrame)){this.resetMapFrame();return;}
-    const {canvas,x,y,width,height,credit,radius}=this.mapFrame;
+    const {canvas,x,y,width,height,credit,radius,chrome}=this.mapFrame;
     const preview=document.createElement("div");
     preview.className="map-preview";
     preview.style.borderRadius=radius;
@@ -45,7 +45,8 @@ class StellantisVehicleCard extends HTMLElement {
     const controls=document.createElement("div");
     controls.className="map-preview-controls";
     controls.innerHTML='<div class="map-preview-zoom">'+this.icon("plus")+this.icon("minus")+'</div><div class="map-preview-center">'+this.icon("crosshairs-gps")+'</div>';
-    preview.append(canvas,marker,controls,attribution);
+    preview.append(canvas,marker);
+    if(chrome?.length){for(const node of chrome)preview.append(node.cloneNode(true));}else preview.append(controls,attribution);
     mount.append(preview);
     this.mapPreview=preview;
     this.previewTimeout=setTimeout(()=>this.hideMapPreview(),5000);
@@ -123,7 +124,27 @@ class StellantisVehicleCard extends HTMLElement {
       }catch{return;}
       const credit=layer.querySelector(".maplibregl-ctrl-attrib-inner")?.textContent||"";
       const radius=getComputedStyle(layer).borderRadius;
-      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius:radius==="0px"?"12px":radius};
+      const chrome=[];
+      // Preserve the actual rendered control geometry and styling, not guessed offsets.
+      const copy=(node)=>{
+        const clone=node.cloneNode(false);
+        if(node.nodeType!==1)return clone;
+        const style=getComputedStyle(node);
+        for(const key of style)clone.style?.setProperty(key,style.getPropertyValue(key));
+        for(const child of node.childNodes)clone.append(copy(child));
+        if(node.shadowRoot){const shadow=clone.shadowRoot||clone.attachShadow({mode:"open"});shadow.replaceChildren(...Array.from(node.shadowRoot.childNodes,copy));}
+        return clone;
+      };
+      for(const control of layer.querySelectorAll(".maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right")){
+        try{
+          const bounds=control.getBoundingClientRect();
+          if(!bounds.width||!bounds.height)continue;
+          const clone=copy(control);
+          clone.style.cssText+=` ;position:absolute;left:${bounds.left-rect.left}px;top:${bounds.top-rect.top}px;right:auto;bottom:auto;width:${bounds.width}px;height:${bounds.height}px;margin:0;pointer-events:none;`;
+          chrome.push(clone);
+        }catch{/* Use the existing preview controls if native controls cannot be copied. */ }
+      }
+      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit,radius:radius==="0px"?"12px":radius,chrome};
     });
     this.drawObserver=observer;
     observer.observe(layer,{attributes:true,attributeFilter:["class"]});
