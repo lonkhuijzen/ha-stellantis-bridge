@@ -26,7 +26,7 @@ Available sensors depend on vehicle telemetry and equipment. Trip history is not
 
 ## Integrated Lovelace card
 
-<img width="805" height="914" alt="image" src="https://github.com/user-attachments/assets/6824f33f-a05b-4cc5-92ae-41e065e7c2a1" />
+<img width="803" height="909" alt="image" src="https://github.com/user-attachments/assets/31ed27a3-92fd-49f5-8be0-9307ec7d7a5e" />
 
 The **Stellantis Vehicle Card** is automatically registered by the integration. No separate frontend installation or manual resource configuration is required.
 
