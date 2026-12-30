@@ -136,8 +136,28 @@ class StellantisBridgeQuickCard extends StellantisVehicleCard {
     const image=this.state("vehicle","image")?.attributes.entity_picture;
     const item=(icon,value)=>'<span class="metric">'+this.icon(icon)+'<span>'+this.esc(value)+'</span></span>';
     const template=document.createElement("template");
-    template.innerHTML='<style>:host{display:block}ha-card{height:250px;position:relative;overflow:hidden;color:var(--primary-text-color);background:var(--card-background-color);box-sizing:border-box}.hero{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.35);pointer-events:none}.footer{position:absolute;bottom:10px;left:10px;right:10px;min-height:44px;padding:8px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--secondary-background-color) 85%,transparent);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}.metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.metric ha-icon{--mdc-icon-size:16px}.metric:last-child{font-weight:bold}.active .metric:first-child{color:var(--success-color,#39936b)}ha-card[role=link]{cursor:pointer}</style><ha-card '+(c.navigation_path?'role="link" tabindex="0"':'')+'>'+(image?'<img class="hero" alt="" src="'+this.esc(image)+'">':'')+'<div class="footer'+(active?' active':'')+'">'+item("flash",t("Laden: ","Charging: ")+(active?t("Ja","Yes"):t("Nee","No")))+item("ev-plug-type2",metric("charging_power","kW",1000))+item("battery-charging",t("Sessie: ","Session: ")+metric("session_energy","kWh"))+item("current-ac",metric("charging_current","A"))+item("battery",Number.isFinite(soc)?soc.toFixed(0)+"%":"–")+'</div></ha-card>';
+    template.innerHTML='<style>:host{display:block}ha-card{height:250px;position:relative;overflow:hidden;color:var(--primary-text-color);background:var(--card-background-color);box-sizing:border-box}.hero{position:absolute;top:10px;left:10px;width:calc(100% - 20px);height:calc(100% - 64px);object-fit:contain;object-position:center bottom;pointer-events:none}.footer{position:absolute;bottom:10px;left:10px;right:10px;min-height:44px;padding:8px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--secondary-background-color) 85%,transparent);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}.metric{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.metric ha-icon{--mdc-icon-size:16px}.metric:last-child{font-weight:bold}.active .metric:first-child{color:var(--success-color,#39936b)}ha-card[role=link]{cursor:pointer}</style><ha-card '+(c.navigation_path?'role="link" tabindex="0"':'')+'>'+(image?'<img class="hero" alt="" src="'+this.esc(this._croppedSource===image?this._croppedImage||image:image)+'">':'')+'<div class="footer'+(active?' active':'')+'">'+item("flash",t("Laden: ","Charging: ")+(active?t("Ja","Yes"):t("Nee","No")))+item("ev-plug-type2",metric("charging_power","kW",1000))+item("battery-charging",t("Sessie: ","Session: ")+metric("session_energy","kWh"))+item("current-ac",metric("charging_current","A"))+item("battery",Number.isFinite(soc)?soc.toFixed(0)+"%":"–")+'</div></ha-card>';
     this.reconcile(this.shadowRoot,template.content,false);
+    if(image&&this._croppedSource!==image){
+      this._croppedSource=image;this._croppedImage=null;
+      const source=new Image();
+      source.onload=()=>{
+        if(this._croppedSource!==image)return;
+        try{
+          const w=source.naturalWidth,h=source.naturalHeight;
+          const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+          const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(source,0,0);
+          const pixels=ctx.getImageData(0,0,w,h).data;
+          let left=w,right=-1,top=h,bottom=-1;
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>16){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+          if(right<left||bottom<top)return;
+          const cropped=document.createElement("canvas");cropped.width=right-left+1;cropped.height=bottom-top+1;
+          cropped.getContext("2d").drawImage(source,left,top,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
+          this._croppedImage=cropped.toDataURL("image/png");this.render();
+        }catch(e){/* Keep original image if pixel access is unavailable. */}
+      };
+      source.src=image;
+    }
     const card=this.shadowRoot.querySelector("ha-card");
     const navigate=()=>{if(c.navigation_path){history.pushState(null,"",c.navigation_path);window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:false}}));}};
     card.onclick=navigate;card.onkeydown=e=>{if(c.navigation_path&&(e.key==="Enter"||e.key===" ")){e.preventDefault();navigate();}};
