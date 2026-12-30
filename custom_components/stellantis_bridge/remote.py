@@ -345,7 +345,7 @@ async def set_climate_control_schedule(co, items):
         if not isinstance(item, dict):
             raise RemoteError("Invalid climate program")
         slot, enabled, start, days = (item.get(k) for k in ("slot", "enabled", "start", "days"))
-        if (type(slot) is not int or slot in seen or not isinstance(enabled, bool)
+        if (type(slot) is not int or slot not in range(1, 5) or slot in seen or not isinstance(enabled, bool)
                 or not isinstance(start, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", start)
                 or not isinstance(days, list) or any(d not in DAYS for d in days)
                 or len(set(days)) != len(days) or (enabled and not days)):
@@ -355,8 +355,6 @@ async def set_climate_control_schedule(co, items):
         duration = "PT" + ((f"{h}H" if h else "") + (f"{m}M" if m else "") or "0S")
         converted.append({"slot": slot, "enabled": enabled, "start": duration,
                           "occurrence": {"day": days}})
-    if seen != {p["slot"] for p in current}:
-        raise RemoteError("All existing climate slots must be supplied")
     if items == current:
         return
     if co.backend == "ssdp":
@@ -372,7 +370,7 @@ async def set_climate_control_schedule(co, items):
         requested = programs({"programs": converted})
         if requested == programs(air):
             return
-        if seen != {p["slot"] for p in air["programs"] if p is not None}:
+        if {p["slot"] for p in current} != {p["slot"] for p in air["programs"] if p is not None}:
             raise RemoteError("MyOpel climate slots changed, refresh the schedule")
         status = str(air.get("status")).lower()
         if status in ("enabled", "active", "inprogress", "running", "activated"):
