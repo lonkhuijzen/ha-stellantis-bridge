@@ -76,6 +76,8 @@ Adding programs has been confirmed for SSDP; deleting programs has been confirme
 
 ## Backend and data model
 
+The PSA implementation is based on the code and protocol knowledge from [homeassistant-stellantis-vehicles](https://github.com/andreadegiovine/homeassistant-stellantis-vehicles) and adapted to the unified vehicle data model and architecture of Stellantis Bridge.
+
 The integration uses py-stellantis-ssdp for Jeep and a bundled PSA client for Opel. Jeep SPACE provides additional vehicle metadata; Opel uses PSA vehicle data and service rights. Opel maintenance information is also retrieved through the separate maintenance link.
 
 Both adapters provide their original telemetry to the same normalization model. The VIN determines device and entity identity. Entities are created dynamically when supported source fields become available. Missing values are not converted to zero.
