@@ -4,6 +4,8 @@
 
 Home Assistant integration for **Jeep 2.0 (SSDP EU)** and **MyOpel (PSA Netherlands)**, with a unified vehicle data model and an integrated Lovelace vehicle card. Multiple vehicles and both accounts can be used simultaneously.
 
+This project grew out of a personal need to display my two cars, a Jeep Compass and an Opel Corsa Electric, consistently in Home Assistant using a single vehicle data model, despite their different underlying APIs.
+
 ## Features
 
 | Feature | Jeep (SSDP) | Opel (PSA) |
