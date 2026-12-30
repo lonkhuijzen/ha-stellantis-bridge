@@ -24,10 +24,109 @@ class StellantisVehicleCard extends HTMLElement {
   }
 
   constructor(){super();this.attachShadow({mode:"open"});this.open="";this.busy=false;}
+  // Lovelace reconnects cached views. ha-map rebuilds its WebGL context on
+  // every connection, so keep only the first rendered view, never a live map.
+  connectedCallback(){
+    if(!this.mapFrame)return;
+    const mount=this.shadowRoot.getElementById("map");
+    if(!mount||!this.sameMapView(this.mapFrame)){this.resetMapFrame();return;}
+    const {canvas,x,y,width,height,credit}=this.mapFrame;
+    const preview=document.createElement("div");
+    preview.className="map-preview";
+    preview.setAttribute("aria-hidden","true");
+    preview.inert=true;
+    const marker=document.createElement("ha-entity-marker");
+    Object.assign(marker,{entityId:this.mapEntity,showIcon:true,floating:true});
+    marker.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:${width}px;height:${height}px;transform:translate(-50%,-100%);--ha-marker-size:${width}px`;
+    const attribution=document.createElement("small");
+    attribution.textContent=credit;
+    preview.append(canvas,marker,attribution);
+    mount.append(preview);
+    this.mapPreview=preview;
+    this.previewTimeout=setTimeout(()=>this.hideMapPreview(),5000);
+  }
+
+  disconnectedCallback(){
+    this.hideMapPreview();
+    this.drawObserver?.disconnect();
+    this.drawObserver=null;
+  }
+
+  hideMapPreview(){
+    clearTimeout(this.previewTimeout);
+    this.mapPreview?.remove();
+    this.mapFrame?.canvas.remove();
+    this.mapPreview=null;
+  }
+
+  resetMapFrame(){
+    this.hideMapPreview();
+    this.mapFrame=null;
+    this.drawObserver?.disconnect();
+    this.drawObserver=null;
+  }
+
+  mapView(){
+    const h=this._hass,loc=h?.states[this.mapEntity];
+    const {latitude,longitude,gps_accuracy}=loc?.attributes||{};
+    if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180||
+       ["unavailable","unknown"].includes(loc.state))return null;
+    return {connection:h.connection,key:JSON.stringify([h.user?.id,this.config.device,
+      this.mapEntity,latitude,longitude,gps_accuracy,h.language,h.themes?.darkMode,h.themes?.theme])};
+  }
+
+  sameMapView(frame){
+    const view=this.mapView();
+    return view&&frame.connection===view.connection&&frame.key===view.key;
+  }
+
+  watchMapDraw(event){
+    // ha-map signals engine readiness before MapLibre's first load event.
+    // Read the canvas in the same frame as HA's "drawn" class change, before
+    // WebGL discards the buffer. Other renderers continue with the normal map.
+    const host=event.composedPath().find(node=>node.localName==="ha-map");
+    const layer=host?.shadowRoot?.getElementById("map");
+    const view=this.mapView();
+    this.drawObserver?.disconnect();
+    if(!layer||layer.classList.contains("drawn")||!view||!this.isConnected){this.hideMapPreview();return;}
+    const observer=new MutationObserver(()=>{
+      if(!layer.classList.contains("drawn"))return;
+      observer.disconnect();
+      this.drawObserver=null;
+      if(!this.isConnected||!this.sameMapView(view))return;
+      if(this.mapPreview){
+        clearTimeout(this.previewTimeout);
+        this.previewTimeout=setTimeout(()=>this.hideMapPreview(),160);
+      }
+      if(this.mapFrame)return;
+      const source=layer.querySelector("canvas.maplibregl-canvas");
+      const pin=layer.querySelector("ha-entity-marker");
+      if(!source?.width||!source.height||pin?.entityId!==this.mapEntity)return;
+      const rect=source.getBoundingClientRect(),box=pin.getBoundingClientRect();
+      if(!rect.width||!rect.height||!box.width||!box.height)return;
+      const x=100*(box.left+box.width/2-rect.left)/rect.width;
+      const y=100*(box.top+box.height-rect.top)/rect.height;
+      if(x<0||x>=100||y<0||y>=100)return;
+      const canvas=document.createElement("canvas");
+      const scale=Math.min(1,1280/source.width);
+      canvas.width=Math.round(source.width*scale);
+      canvas.height=Math.round(source.height*scale);
+      try{
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(source,0,0,canvas.width,canvas.height);
+        if(!ctx.getImageData(0,0,1,1).data[3])return;
+      }catch{return;}
+      const credit=layer.querySelector(".maplibregl-ctrl-attrib-inner")?.textContent||"";
+      this.mapFrame={...view,canvas,x,y,width:box.width,height:box.height,credit};
+    });
+    this.drawObserver=observer;
+    observer.observe(layer,{attributes:true,attributeFilter:["class"]});
+  }
   setConfig(c){if(!c.device)throw Error("Select a Stellantis vehicle");this.config=c;this.climateDraft=null;this._trackedIds=null;this.render();}
   set hass(h){
     const previous=this._hass;this._hass=h;
     if(!this.config)return;
+    if(this.mapFrame&&!this.sameMapView(this.mapFrame))this.resetMapFrame();
     const registryChanged=!previous||previous.entities!==h.entities||previous.devices!==h.devices||this._trackedDevice!==this.config.device;
     if(registryChanged||!this._trackedIds){
       this._trackedDevice=this.config.device;
@@ -67,9 +166,33 @@ class StellantisVehicleCard extends HTMLElement {
     if(this.open==="climate_schedule"){panel='<section class="schedule-panel"><b>'+t("Klimaatschema","Climate schedule")+'</b>'+(Array.isArray(schedule?.attributes.programs)?'<form id="schedule">'+programs.map((p,i)=>'<fieldset data-slot="'+Number(p.slot)+'"><legend>'+t("Programma","Program")+' '+Number(p.slot)+'</legend><div class="program-header"><label><input type="checkbox" class="enabled" '+(p.enabled?"checked":"")+'> '+t("Actief","Enabled")+'</label>'+(schedule.attributes.supports_delete===true?'<button type="button" class="program-delete" data-remove-slot="'+Number(p.slot)+'" aria-label="'+t("Verwijderen","Remove")+'" '+(this.busy?"disabled":"")+'>'+this.icon("delete-outline")+'</button>':'')+'<input class="start" type="time" required value="'+this.esc(p.start)+'">'+'</div><div class="days">'+days.map((d,j)=>'<label><input type="checkbox" value="'+d+'" '+(p.days||[]).includes(d).toString().replace("true","checked").replace("false","")+'>'+labels[j]+'</label>').join("")+'</div></fieldset>').join("")+'<div class="schedule-save climate-footer"><button type="button" class="program-add" id="add-program" aria-label="'+t("Programma toevoegen","Add program")+'" '+(programs.length>=4||this.busy?"disabled":"")+'>'+this.icon("plus")+'</button>'+save("climate_save")+'</div></form>':"")+'</section>';}
     if(this.open==="charge_schedule"&&charging){panel='<section class="schedule-panel charge-panel"><b>'+t("Laadschema","Charging schedule")+'</b>'+'<form id="charge" class="remote-row"><label>'+t("Uitgestelde start","Delayed start")+' <input type="time" required value="'+this.esc(charging.attributes.delayed_charging_start||"")+'"></label>'+save("charge_save")+'</form></section>'+panel;}
     const rows=[["odometer",t("Kilometerstand","Odometer")],["outside_temperature",t("Buitentemperatuur","Outside temperature")],["high_voltage_battery_temperature",t("Accutemperatuur","Battery temperature")],["high_voltage_battery_residual_energy",t("Resterende energie","Remaining energy")],["days_to_service",t("Onderhoud","Service")],["distance_to_service",t("Afstand tot onderhoud","Distance to service")]];
-    const template=document.createElement("template");template.innerHTML='<style>:host{display:block}ha-card{padding:16px;color:var(--primary-text-color)}header,.line,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}h2{margin:0;font-size:22px}small{color:var(--secondary-text-color)}.hero-frame{width:100%;min-width:0;height:160px;overflow:hidden}.hero{width:100%;height:160px;object-fit:contain;object-position:center bottom;pointer-events:none}.track{height:7px;background:var(--divider-color);border-radius:8px;overflow:hidden;margin:6px 0 14px}.track div{height:100%;border-radius:8px}.line > span:not(.info){margin-left:auto}.line > .info{margin-left:0}.charge-speed{white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button{font:inherit;color:inherit;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.tile.active{background:rgba(46,160,90,.18);border-color:var(--success-color,#39936b)}.tile.active ha-icon,.tile.active b{color:var(--success-color,#39936b)}.tile{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:5px 8px;text-align:left}.tile b{text-align:right;justify-self:end}.tile small{grid-column:1 / -1;text-align:right;justify-self:end}.actions{display:flex;flex-wrap:nowrap;gap:8px;margin-top:12px}.actions button{flex:1;min-width:0;padding:5px 4px;display:grid;justify-items:center;align-content:start;grid-template-rows:24px auto;gap:4px;min-height:56px}.actions small{text-align:center;line-height:1.15;font-size:11px}.row{padding:7px 0}.row small,.row b{font-size:inherit}section{margin:10px 0;padding:10px;border:1px solid var(--divider-color);border-radius:12px}fieldset{border:1px solid var(--divider-color);border-radius:8px;margin:10px 0;padding:10px}.program-header{display:flex;align-items:center;justify-content:space-between;gap:6px}.program-header input[type=time]{margin:0;min-width:0}.program-header button{margin-left:auto;flex-shrink:0}.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.days label{display:grid;justify-items:center}input{color:inherit;background:var(--card-background-color);font:inherit}#charge{display:flex;align-items:center;justify-content:space-between;gap:8px}#charge button{margin-left:auto;flex-shrink:0}input[type=time]{margin:8px;border:1px solid var(--divider-color);border-radius:12px;padding:8px 10px}a{color:var(--primary-color)}button.refreshing:disabled{opacity:1}button.refreshing ha-icon{display:inline-block;transform-origin:center;animation:stellantis-spin 1s linear infinite}header>button.refreshing ha-icon{display:flex;width:24px;height:24px;align-items:center;justify-content:center;transform-origin:50% 50%}@keyframes stellantis-spin{to{transform:rotate(360deg)}}button.refresh-success ha-icon{color:var(--success-color,#39936b)}button.refresh-failure ha-icon{color:var(--error-color,#db4437)}button[type=submit].refresh-success{color:var(--success-color,#39936b)}button[type=submit].refresh-failure{color:var(--error-color,#db4437)}.direct-tile{background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px}.direct-tile.delayed{background:rgba(233,154,50,.12);border-color:#e99a32}.direct-tile.delayed>ha-icon,.direct-tile.delayed>b{color:#e99a32}.tile-bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}.tile-bottom small{text-align:left}.tile-toggle{flex-shrink:0;width:36px;height:22px;border:0;border-radius:20px;padding:3px;background:#888;display:flex;align-items:center;justify-content:flex-start}.tile-toggle.on{background:var(--success-color,#39936b);justify-content:flex-end}.tile-toggle span{width:16px;height:16px;background:white;border-radius:50%}.tile-toggle ha-icon{--mdc-icon-size:16px;color:white!important}.tile-toggle.refresh-success{background:var(--success-color,#39936b)}.tile-toggle.refresh-failure{background:var(--error-color,#db4437)}.tile-toggle.refreshing{justify-content:center}.actions{--schedule-accent:#1689e8;align-items:stretch}.actions .schedule-tab.selected{background:#0966ba;border-color:#339af0;color:white}.actions .schedule-tab.selected small{color:white}.schedule-panel{position:relative;margin:12px 0 10px;padding:14px 10px;border-color:#528ac4;background:color-mix(in srgb,var(--card-background-color) 94%,#528ac4 6%);border-radius:12px;overflow:hidden}.schedule-panel fieldset{background:color-mix(in srgb,var(--card-background-color) 90%,#528ac4 10%)}.schedule-panel .program-header label{display:flex;align-items:center;gap:6px}.schedule-panel .enabled{appearance:none;-webkit-appearance:none;width:36px;height:22px;border-radius:20px;background:#687583;position:relative;margin:0;flex-shrink:0;cursor:pointer}.schedule-panel .enabled:checked{background:#1689e8}.schedule-panel .enabled:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white}.schedule-panel .enabled:checked:after{left:17px}.schedule-panel .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.schedule-panel .days label{position:relative;border:1px solid var(--divider-color);border-radius:8px;padding:7px 0;gap:3px;background:var(--secondary-background-color);cursor:pointer;font-size:12px}.schedule-panel .days label:has(input:checked){background:#0966ba;border-color:#339af0;color:white}.schedule-panel .days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.schedule-panel .days label:focus-within,.schedule-panel .enabled:focus-visible{outline:2px solid #339af0;outline-offset:2px}.schedule-panel button:is([type=submit],[data-action]){background:#0966ba;border-color:#339af0;color:white}.schedule-panel button:is([type=submit],[data-action]){position:relative;white-space:nowrap}.schedule-panel button:is([type=submit],[data-action]) ha-icon{position:absolute;inset:0;margin:auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:white}.schedule-panel button:is([type=submit],[data-action]):has(ha-icon) .save-label{visibility:hidden}.schedule-panel button:is([type=submit],[data-action]).refreshing .save-label{visibility:hidden}.schedule-panel .save-spinner{position:absolute;inset:0;margin:auto;box-sizing:border-box;width:24px;height:24px;border:2px solid rgba(255,255,255,.25);border-top-color:white;border-radius:50%;animation:stellantis-spin 1s linear infinite}.schedule-panel button:is([type=submit],[data-action]),.schedule-panel input[type=time]{box-sizing:border-box;height:32px;padding:0 10px;border-radius:8px}.schedule-panel button:is([type=submit],[data-action]){display:inline-flex;align-items:center;justify-content:center}.schedule-panel button:is([type=submit],[data-action]).refresh-success{background:var(--success-color,#39936b);color:white}.schedule-panel button:is([type=submit],[data-action]).refresh-failure{background:var(--error-color,#db4437);color:white}.remote-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#charge label{display:flex;align-items:center;gap:8px;font-size:smaller;color:var(--secondary-text-color);min-width:0}#charge input[type=time]{margin:0;min-width:0;min-height:0;max-height:32px;appearance:none;-webkit-appearance:none;color:var(--primary-text-color);font-size:var(--ha-font-size-m,14px)}.program-delete,.program-add{height:32px;min-width:32px;padding:0 6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}.program-delete{margin-left:0!important}.program-header .start{margin-left:auto!important}.schedule-save.climate-footer{justify-content:space-between}.schedule-save{display:flex;justify-content:flex-end;margin-top:12px}.info{cursor:pointer}.error{color:var(--error-color)}.map{height:180px;margin:12px 0;overflow:hidden;border-radius:12px}</style><ha-card><header><div><h2>'+this.esc(name)+'</h2><small>'+this.value("motorization")+'</small></div>'+action("wake_up","button","press","","refresh")+'</header>'+(image?.attributes.entity_picture?'<div class="hero-frame"><img class="hero" src="'+this.esc(this.vehiclePicture(image.attributes.entity_picture))+'"></div>':"")+(this.state("fuel_level")?bar("fuel_level","fuel_range","fuel","#528ac4"):'<div class="line" aria-hidden="true" style="visibility:hidden">'+this.icon("fuel")+'</div><div class="track" aria-hidden="true" style="visibility:hidden"></div>')+bar("high_voltage_battery_state_of_charge","electric_range","battery-charging","#39936b")+'<div class="tiles">'+(charging?tile("charging","power-plug",t("Laden","Charging"),this.value("charging_status")):"")+(climate?tile("climate","fan",t("Klimaatregeling","Climate control"),this.value("climate_control_status")):"")+'</div>'+(!["doors","lights","horn","charge_schedule","climate_schedule"].includes(this.open)?panel:"")+(loc?'<div class="map" id="map"></div>':"")+rows.filter(([k])=>this.state(k)).map(([k,l])=>'<div class="row"><small>'+l+'</small><b>'+this.value(k)+'</b></div>').join("")+'<div class="actions">'+(lock?tab("doors",lock.state==="locked"?"lock":"lock-open",t("Slot","Lock")):"")+(this.entity("lights","button")?tab("lights","car-light-high",t("Lichten","Lights")):"")+(this.entity("horn","button")?tab("horn","bullhorn",t("Claxon","Horn")):"")+(charging?tab("charge_schedule","lightning-bolt",t("Schema","Schedule")):"")+(schedule?tab("climate_schedule","fan",t("Schema","Schedule")):"")+'</div>'+(["doors","lights","horn","charge_schedule","climate_schedule"].includes(this.open)?panel:"")+(this.error?'<p class="error">'+this.esc(this.error)+'</p>':"")+'</ha-card>';
+    const template=document.createElement("template");template.innerHTML='<style>:host{display:block}ha-card{padding:16px;color:var(--primary-text-color)}header,.line,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}h2{margin:0;font-size:22px}small{color:var(--secondary-text-color)}.hero-frame{width:100%;min-width:0;height:160px;overflow:hidden}.hero{width:100%;height:160px;object-fit:contain;object-position:center bottom;pointer-events:none}.track{height:7px;background:var(--divider-color);border-radius:8px;overflow:hidden;margin:6px 0 14px}.track div{height:100%;border-radius:8px}.line > span:not(.info){margin-left:auto}.line > .info{margin-left:0}.charge-speed{white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button{font:inherit;color:inherit;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.tile.active{background:rgba(46,160,90,.18);border-color:var(--success-color,#39936b)}.tile.active ha-icon,.tile.active b{color:var(--success-color,#39936b)}.tile{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:5px 8px;text-align:left}.tile b{text-align:right;justify-self:end}.tile small{grid-column:1 / -1;text-align:right;justify-self:end}.actions{display:flex;flex-wrap:nowrap;gap:8px;margin-top:12px}.actions button{flex:1;min-width:0;padding:5px 4px;display:grid;justify-items:center;align-content:start;grid-template-rows:24px auto;gap:4px;min-height:56px}.actions small{text-align:center;line-height:1.15;font-size:11px}.row{padding:7px 0}.row small,.row b{font-size:inherit}section{margin:10px 0;padding:10px;border:1px solid var(--divider-color);border-radius:12px}fieldset{border:1px solid var(--divider-color);border-radius:8px;margin:10px 0;padding:10px}.program-header{display:flex;align-items:center;justify-content:space-between;gap:6px}.program-header input[type=time]{margin:0;min-width:0}.program-header button{margin-left:auto;flex-shrink:0}.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.days label{display:grid;justify-items:center}input{color:inherit;background:var(--card-background-color);font:inherit}#charge{display:flex;align-items:center;justify-content:space-between;gap:8px}#charge button{margin-left:auto;flex-shrink:0}input[type=time]{margin:8px;border:1px solid var(--divider-color);border-radius:12px;padding:8px 10px}a{color:var(--primary-color)}button.refreshing:disabled{opacity:1}button.refreshing ha-icon{display:inline-block;transform-origin:center;animation:stellantis-spin 1s linear infinite}header>button.refreshing ha-icon{display:flex;width:24px;height:24px;align-items:center;justify-content:center;transform-origin:50% 50%}@keyframes stellantis-spin{to{transform:rotate(360deg)}}button.refresh-success ha-icon{color:var(--success-color,#39936b)}button.refresh-failure ha-icon{color:var(--error-color,#db4437)}button[type=submit].refresh-success{color:var(--success-color,#39936b)}button[type=submit].refresh-failure{color:var(--error-color,#db4437)}.direct-tile{background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px}.direct-tile.delayed{background:rgba(233,154,50,.12);border-color:#e99a32}.direct-tile.delayed>ha-icon,.direct-tile.delayed>b{color:#e99a32}.tile-bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}.tile-bottom small{text-align:left}.tile-toggle{flex-shrink:0;width:36px;height:22px;border:0;border-radius:20px;padding:3px;background:#888;display:flex;align-items:center;justify-content:flex-start}.tile-toggle.on{background:var(--success-color,#39936b);justify-content:flex-end}.tile-toggle span{width:16px;height:16px;background:white;border-radius:50%}.tile-toggle ha-icon{--mdc-icon-size:16px;color:white!important}.tile-toggle.refresh-success{background:var(--success-color,#39936b)}.tile-toggle.refresh-failure{background:var(--error-color,#db4437)}.tile-toggle.refreshing{justify-content:center}.actions{--schedule-accent:#1689e8;align-items:stretch}.actions .schedule-tab.selected{background:#0966ba;border-color:#339af0;color:white}.actions .schedule-tab.selected small{color:white}.schedule-panel{position:relative;margin:12px 0 10px;padding:14px 10px;border-color:#528ac4;background:color-mix(in srgb,var(--card-background-color) 94%,#528ac4 6%);border-radius:12px;overflow:hidden}.schedule-panel fieldset{background:color-mix(in srgb,var(--card-background-color) 90%,#528ac4 10%)}.schedule-panel .program-header label{display:flex;align-items:center;gap:6px}.schedule-panel .enabled{appearance:none;-webkit-appearance:none;width:36px;height:22px;border-radius:20px;background:#687583;position:relative;margin:0;flex-shrink:0;cursor:pointer}.schedule-panel .enabled:checked{background:#1689e8}.schedule-panel .enabled:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white}.schedule-panel .enabled:checked:after{left:17px}.schedule-panel .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.schedule-panel .days label{position:relative;border:1px solid var(--divider-color);border-radius:8px;padding:7px 0;gap:3px;background:var(--secondary-background-color);cursor:pointer;font-size:12px}.schedule-panel .days label:has(input:checked){background:#0966ba;border-color:#339af0;color:white}.schedule-panel .days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.schedule-panel .days label:focus-within,.schedule-panel .enabled:focus-visible{outline:2px solid #339af0;outline-offset:2px}.schedule-panel button:is([type=submit],[data-action]){background:#0966ba;border-color:#339af0;color:white}.schedule-panel button:is([type=submit],[data-action]){position:relative;white-space:nowrap}.schedule-panel button:is([type=submit],[data-action]) ha-icon{position:absolute;inset:0;margin:auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:white}.schedule-panel button:is([type=submit],[data-action]):has(ha-icon) .save-label{visibility:hidden}.schedule-panel button:is([type=submit],[data-action]).refreshing .save-label{visibility:hidden}.schedule-panel .save-spinner{position:absolute;inset:0;margin:auto;box-sizing:border-box;width:24px;height:24px;border:2px solid rgba(255,255,255,.25);border-top-color:white;border-radius:50%;animation:stellantis-spin 1s linear infinite}.schedule-panel button:is([type=submit],[data-action]),.schedule-panel input[type=time]{box-sizing:border-box;height:32px;padding:0 10px;border-radius:8px}.schedule-panel button:is([type=submit],[data-action]){display:inline-flex;align-items:center;justify-content:center}.schedule-panel button:is([type=submit],[data-action]).refresh-success{background:var(--success-color,#39936b);color:white}.schedule-panel button:is([type=submit],[data-action]).refresh-failure{background:var(--error-color,#db4437);color:white}.remote-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#charge label{display:flex;align-items:center;gap:8px;font-size:smaller;color:var(--secondary-text-color);min-width:0}#charge input[type=time]{margin:0;min-width:0;min-height:0;max-height:32px;appearance:none;-webkit-appearance:none;color:var(--primary-text-color);font-size:var(--ha-font-size-m,14px)}.program-delete,.program-add{height:32px;min-width:32px;padding:0 6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}.program-delete{margin-left:0!important}.program-header .start{margin-left:auto!important}.schedule-save.climate-footer{justify-content:space-between}.schedule-save{display:flex;justify-content:flex-end;margin-top:12px}.info{cursor:pointer}.error{color:var(--error-color)}.map-preview{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.map-preview canvas{width:100%;height:100%;display:block}.map-preview small{position:absolute;bottom:0;right:0;color:#222;background:#fffd;padding:1px 5px;font:10px sans-serif}.map{position:relative;isolation:isolate;margin:12px 0;overflow:hidden;border-radius:12px}</style><ha-card><header><div><h2>'+this.esc(name)+'</h2><small>'+this.value("motorization")+'</small></div>'+action("wake_up","button","press","","refresh")+'</header>'+(image?.attributes.entity_picture?'<div class="hero-frame"><img class="hero" src="'+this.esc(this.vehiclePicture(image.attributes.entity_picture))+'"></div>':"")+(this.state("fuel_level")?bar("fuel_level","fuel_range","fuel","#528ac4"):'<div class="line" aria-hidden="true" style="visibility:hidden">'+this.icon("fuel")+'</div><div class="track" aria-hidden="true" style="visibility:hidden"></div>')+bar("high_voltage_battery_state_of_charge","electric_range","battery-charging","#39936b")+'<div class="tiles">'+(charging?tile("charging","power-plug",t("Laden","Charging"),this.value("charging_status")):"")+(climate?tile("climate","fan",t("Klimaatregeling","Climate control"),this.value("climate_control_status")):"")+'</div>'+(!["doors","lights","horn","charge_schedule","climate_schedule"].includes(this.open)?panel:"")+(loc?'<div class="map" id="map"></div>':"")+rows.filter(([k])=>this.state(k)).map(([k,l])=>'<div class="row"><small>'+l+'</small><b>'+this.value(k)+'</b></div>').join("")+'<div class="actions">'+(lock?tab("doors",lock.state==="locked"?"lock":"lock-open",t("Slot","Lock")):"")+(this.entity("lights","button")?tab("lights","car-light-high",t("Lichten","Lights")):"")+(this.entity("horn","button")?tab("horn","bullhorn",t("Claxon","Horn")):"")+(charging?tab("charge_schedule","lightning-bolt",t("Schema","Schedule")):"")+(schedule?tab("climate_schedule","fan",t("Schema","Schedule")):"")+'</div>'+(["doors","lights","horn","charge_schedule","climate_schedule"].includes(this.open)?panel:"")+(this.error?'<p class="error">'+this.esc(this.error)+'</p>':"")+'</ha-card>';
     this.reconcile(this.shadowRoot,template.content,preserve);
-    if(loc){const m=this.shadowRoot.getElementById("map");m.style.height="auto";const id=loc.entity_id;if(this.mapEntity!==id){this.mapEntity=id;this.mapCard=null;const token=this.mapToken={};window.loadCardHelpers().then(helpers=>{if(this.mapToken!==token)return;const card=helpers.createCardElement({type:"map",entities:[{entity:id,icon:"mdi:car",label_mode:"icon"}],default_zoom:15,aspect_ratio:"16:9",hours_to_show:0});this.mapCard=card;card.hass=this._hass;this.shadowRoot.getElementById("map")?.replaceChildren(card);}).catch(e=>{m.textContent=e.message;});}else if(this.mapCard){this.mapCard.hass=h;if(this.mapCard.parentNode!==m)m.append(this.mapCard);}}
+    if(!loc){
+      this.resetMapFrame();
+      this.mapToken=this.mapEntity=this.mapCard=null;
+    }else{
+      const mount=this.shadowRoot.getElementById("map");
+      const id=loc.entity_id;
+      if(this.mapEntity!==id){
+        this.resetMapFrame();
+        this.mapEntity=id;
+        this.mapCard=null;
+        mount.replaceChildren();
+        const token=this.mapToken={};
+        window.loadCardHelpers().then(helpers=>{
+          if(this.mapToken!==token)return;
+          const card=helpers.createCardElement({type:"map",entities:[{entity:id,icon:"mdi:car",label_mode:"icon"}],default_zoom:15,aspect_ratio:"16:9",hours_to_show:0});
+          this.mapCard=card;
+          card.addEventListener("editing-available-changed",event=>this.watchMapDraw(event));
+          card.hass=this._hass;
+          this.shadowRoot.getElementById("map")?.replaceChildren(card);
+        }).catch(e=>{if(this.mapToken===token)mount.textContent=e.message;});
+      }else if(this.mapCard){
+        this.mapCard.hass=h;
+        if(this.mapCard.parentNode!==mount)mount.append(this.mapCard);
+      }
+    }
     this.bindControls();
   }
   reconcile(parent,next,preserve){
