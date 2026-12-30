@@ -358,6 +358,10 @@ async def set_climate_control_schedule(co, items):
     if items == current:
         return
     if co.backend == "ssdp":
+        # Experimental SSDP empty-slot encoding, analogous to PSA.
+        for slot in sorted({p["slot"] for p in current} - seen):
+            converted.append({"slot": slot, "enabled": False, "start": "PT34H7M",
+                              "occurrence": {"day": []}})
         await _ssdp(co, ClimateScheduleCommand(converted), "climate schedule")
     elif co.backend == "psa":
         for item in converted:
