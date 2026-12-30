@@ -50,6 +50,10 @@ class StellantisVehicleCard extends HTMLElement {
     controls.className="map-preview-controls";
     controls.innerHTML='<div class="map-preview-zoom">'+this.icon("plus")+this.icon("minus")+'</div><div class="map-preview-center">'+this.icon("crosshairs-gps")+'</div>';
     preview.append(canvas,marker);
+    Promise.resolve(marker.updateComplete).then(()=>{
+      const icon=marker.shadowRoot?.querySelector("ha-icon,ha-state-icon");
+      if(icon)icon.style.translate="0 -1px";
+    });
     if(chrome?.length){for(const node of chrome)preview.append(node.cloneNode(true));}else preview.append(controls,attribution);
     mount.append(preview);
     this.mapPreview=preview;
