@@ -362,6 +362,8 @@ async def set_climate_control_schedule(co, items):
         duration = "PT" + ((f"{h}H" if h else "") + (f"{m}M" if m else "") or "0S")
         converted.append({"slot": slot, "enabled": enabled, "start": duration,
                           "occurrence": {"day": days}})
+    if co.backend == "ssdp" and not {p["slot"] for p in current}.issubset(seen):
+        raise RemoteError("Deleting climate programs is not supported by SSDP")
     if items == current:
         return
     if co.backend == "ssdp":
