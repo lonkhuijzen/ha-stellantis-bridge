@@ -1,6 +1,7 @@
 """Vehicle rendering, fetched server-side so VIN-bearing URLs stay private."""
 
 from datetime import datetime, timezone
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import aiohttp
 from homeassistant.components.image import ImageEntity
@@ -15,6 +16,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     url = picture(coordinator.metadata.get("visual"),
                   MEDIA if coordinator.backend == "ssdp" else OPEL)
     if url:
+        if coordinator.backend == "psa":
+            parts = urlsplit(url)
+            query = parse_qsl(parts.query, keep_blank_values=True)
+            query = [(key, "002" if key == "view" and value == "001" else value)
+                     for key, value in query]
+            url = urlunsplit(parts._replace(query=urlencode(query)))
         async_add_entities([VehicleImage(hass, coordinator.car, url)])
 
 
